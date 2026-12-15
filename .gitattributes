@@ -1,3 +1,5 @@
+# Conuse: text files are stored with LF in git (Windows checkouts get CRLF via core.autocrlf)
+* text=auto
 # Conuse: shell scripts, hooks and workflows keep Unix line endings (they run on Linux CI / Git Bash)
 *.sh text eol=lf
 .githooks/* text eol=lf
