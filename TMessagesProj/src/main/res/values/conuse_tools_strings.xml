@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conuse Phase 5: scheduler, templates, backup, app lock, theme (English, plus Hinglish where easy). -->
+<resources>
+    <string name="conuse_tools_section" translatable="false">Messages, backup and look</string>
+
+    <string name="conuse_tpl_title" translatable="false">Quick replies</string>
+    <string name="conuse_tpl_menu" translatable="false">Quick replies</string>
+    <string name="conuse_tpl_info" translatable="false">Saved messages (text plus an optional photo or file). Tap one to send it to any chat. Inside a chat: ⋮ → Quick replies sends with one tap. Included in the backup.</string>
+    <string name="conuse_tpl_info_chat" translatable="false">Tap a quick reply to send it to this chat. Long-press to edit or delete.</string>
+    <string name="conuse_tpl_info_hinglish" translatable="false">Baar-baar bheje jaane wale messages yahan save karo, ek tap mein bhejo.</string>
+    <string name="conuse_tpl_saved" translatable="false">Saved</string>
+    <string name="conuse_tpl_empty" translatable="false">No quick replies yet.</string>
+    <string name="conuse_tpl_new" translatable="false">New quick reply</string>
+    <string name="conuse_tpl_edit" translatable="false">Edit</string>
+    <string name="conuse_tpl_delete" translatable="false">Delete</string>
+    <string name="conuse_tpl_send_to" translatable="false">Send to a chat…</string>
+    <string name="conuse_tpl_sent" translatable="false">Sent</string>
+    <string name="conuse_tpl_sent_to" translatable="false">Sent to %1$s</string>
+    <string name="conuse_tpl_message" translatable="false">Message</string>
+    <string name="conuse_tpl_title_hint" translatable="false">Name (only you see it, optional)</string>
+    <string name="conuse_tpl_text_hint" translatable="false">Text (caption if a file is attached)</string>
+    <string name="conuse_tpl_file_header" translatable="false">Photo or file (optional)</string>
+    <string name="conuse_tpl_attach" translatable="false">Attach</string>
+    <string name="conuse_tpl_no_file" translatable="false">none</string>
+    <string name="conuse_tpl_remove_file" translatable="false">Remove the file</string>
+    <string name="conuse_tpl_save" translatable="false">Save</string>
+    <string name="conuse_tpl_need_content" translatable="false">Type a text or attach a file.</string>
+
+    <string name="conuse_sch_title" translatable="false">Scheduled messages</string>
+    <string name="conuse_sch_info" translatable="false">Pick a chat or channel, a date and time, and a repeat. Every send is booked with Telegram\'s own scheduled messages, so it goes out from Telegram\'s servers even when your phone is off.</string>
+    <string name="conuse_sch_repeat_warning" translatable="false">Repeats (daily/weekly): Conuse keeps the next 7 daily or 4 weekly sends booked on Telegram and books more whenever Conuse runs. Open Conuse at least once every few days, or the repeat stops after the booked sends.</string>
+    <string name="conuse_sch_info_hinglish" translatable="false">Repeat ke liye Conuse ko har kuch din mein ek baar kholna zaroori hai.</string>
+    <string name="conuse_sch_list" translatable="false">Schedules</string>
+    <string name="conuse_sch_empty" translatable="false">Nothing scheduled.</string>
+    <string name="conuse_sch_new" translatable="false">New schedule</string>
+    <string name="conuse_sch_once" translatable="false">Once</string>
+    <string name="conuse_sch_daily" translatable="false">Every day</string>
+    <string name="conuse_sch_weekly" translatable="false">Every week</string>
+    <string name="conuse_sch_sent" translatable="false">sent</string>
+    <string name="conuse_sch_booked" translatable="false">%1$d booked</string>
+    <string name="conuse_sch_delete" translatable="false">Delete schedule</string>
+    <string name="conuse_sch_template_content" translatable="false">(quick reply)</string>
+    <string name="conuse_sch_where_when" translatable="false">Where and when</string>
+    <string name="conuse_sch_chat" translatable="false">Chat or channel</string>
+    <string name="conuse_sch_template" translatable="false">Quick reply</string>
+    <string name="conuse_sch_none" translatable="false">none</string>
+    <string name="conuse_sch_date" translatable="false">Date</string>
+    <string name="conuse_sch_time" translatable="false">Time</string>
+    <string name="conuse_sch_repeat" translatable="false">Repeat</string>
+    <string name="conuse_sch_text_hint" translatable="false">Text (or pick a quick reply above)</string>
+    <string name="conuse_sch_save" translatable="false">Schedule</string>
+    <string name="conuse_sch_need_chat" translatable="false">Choose a chat or channel.</string>
+    <string name="conuse_sch_need_text" translatable="false">Type a text or pick a quick reply.</string>
+    <string name="conuse_sch_need_future" translatable="false">Pick a time at least a minute from now.</string>
+
+    <string name="conuse_bak_title" translatable="false">Backup and restore</string>
+    <string name="conuse_bak_info" translatable="false">One file with your Conuse settings: AI instructions and settings, block list, quick replies (with their files), schedules, browser settings, bookmarks, favourites, profiles and extension list, YouTube settings, and the list of AI providers (names only). Save it somewhere safe (Google Drive, your PC). On a new phone: install Conuse, log in, then restore and enter your AI keys again.</string>
+    <string name="conuse_bak_info_hinglish" translatable="false">Login aur API keys backup mein nahi jaate. Naye phone par login karke keys dobara daalni hongi.</string>
+    <string name="conuse_bak_export" translatable="false">Export backup file</string>
+    <string name="conuse_bak_import" translatable="false">Restore from a backup file</string>
+    <string name="conuse_bak_excluded" translatable="false">Never in the backup: Telegram login sessions, AI keys, chat memory, the app passcode, browser passwords, history and cookies.</string>
+    <string name="conuse_bak_done" translatable="false">Done</string>
+    <string name="conuse_bak_failed" translatable="false">Didn\'t work</string>
+    <string name="conuse_bak_export_done" translatable="false">Backup saved.\n\nSettings groups: %1$d\nQuick replies: %2$d (files: %3$d)\nSchedules: %4$d\nAI providers (names only): %5$d</string>
+    <string name="conuse_bak_files_skipped" translatable="false">%1$d large file(s) were left out (the quick reply text is saved).</string>
+    <string name="conuse_bak_restore_preview" translatable="false">Backup from %1$s\n\nSettings groups: %2$d\nQuick replies: %3$d\nSchedules: %4$d\nAI providers to re-enter: %5$s\n\nThis replaces Conuse\'s settings on this phone. Your Telegram chats and login are not touched.</string>
+    <string name="conuse_bak_restore_go" translatable="false">Restore</string>
+    <string name="conuse_bak_restored" translatable="false">Restored. Auto-reply is off until you enter your AI keys again (Settings → Conuse → Auto-reply and AI → AI providers) for: %1$s.\n\nRestart Conuse now so everything loads.</string>
+    <string name="conuse_bak_restart" translatable="false">Restart now</string>
+    <string name="conuse_bak_later" translatable="false">Later</string>
+
+    <string name="conuse_lock_title" translatable="false">App lock</string>
+    <string name="conuse_lock_info" translatable="false">Off by default. When on, Conuse asks for your fingerprint when you open it (Android\'s fingerprint prompt; no face unlock needed). Your app passcode always works too, so you can never be locked out.</string>
+    <string name="conuse_lock_info_hinglish" translatable="false">Fingerprint se kholo; fingerprint na chale to passcode se.</string>
+    <string name="conuse_lock_off" translatable="false">App lock is off.</string>
+    <string name="conuse_lock_on" translatable="false">App lock is on.</string>
+    <string name="conuse_lock_turn_on" translatable="false">Turn on (set the backup passcode first)</string>
+    <string name="conuse_lock_fingerprint" translatable="false">Unlock with fingerprint</string>
+    <string name="conuse_lock_fingerprint_sub" translatable="false">Passcode stays as the fallback</string>
+    <string name="conuse_lock_no_fingerprint" translatable="false">No fingerprint set up on this phone yet</string>
+    <string name="conuse_lock_manage" translatable="false">Passcode, auto-lock time, turn off</string>
+
+    <string name="conuse_look_title" translatable="false">Theme</string>
+    <string name="conuse_look_info" translatable="false">Conuse uses Telegram\'s default colours unless you change them here. Reset brings the default look back anytime.</string>
+    <string name="conuse_look_dark" translatable="false">Dark mode</string>
+    <string name="conuse_look_colour" translatable="false">Main colour</string>
+    <string name="conuse_look_icon" translatable="false">App icon</string>
+    <string name="conuse_look_more" translatable="false">More colours, wallpapers and night mode</string>
+    <string name="conuse_look_reset" translatable="false">Reset to the default look</string>
+    <string name="conuse_look_reset_info" translatable="false">Default colours, dark mode follows the phone, default app icon.</string>
+    <string name="conuse_look_reset_go" translatable="false">Reset</string>
+</resources>

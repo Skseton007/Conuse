@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conuse's own strings (English, plus Hinglish where easy). Kept in this file, apart from upstream strings.xml. -->
+<resources>
+    <string name="conuse_about_row" translatable="false">About Conuse</string>
+    <string name="conuse_about_title" translatable="false">About Conuse</string>
+    <string name="conuse_about_name_version" translatable="false">Conuse %1$s</string>
+    <string name="conuse_about_unofficial" translatable="false">Conuse is an **unofficial** app. **It uses the Telegram API and is not endorsed or certified by Telegram.** It is not made by or affiliated with Telegram. Your chats, channels and account stay on Telegram\'s servers; Conuse has no server of its own.</string>
+    <!-- Telegram API Terms of Service 2.2: shown on the intro and login screens (com.conuse.branding.ApiNotice) -->
+    <string name="conuse_api_notice" translatable="false">Conuse is an unofficial app. It uses the Telegram API and is not endorsed or certified by Telegram.</string>
+    <string name="conuse_about_unofficial_hinglish" translatable="false">Conuse ek unofficial app hai jo Telegram API use karta hai. Ye Telegram ki official app nahi hai. Aapke chats Telegram ke servers par hi rehte hain.</string>
+    <string name="conuse_about_license" translatable="false">Built on the open-source Telegram for Android code, licensed under the GNU General Public License v2 (GPL-2.0). If you received this app, you are entitled to its source code under the same license.</string>
+    <!-- Conuse settings hub -->
+    <string name="conuse_settings_row" translatable="false">Conuse</string>
+    <string name="conuse_settings_title" translatable="false">Conuse settings</string>
+    <string name="conuse_settings_transfers_header" translatable="false">Downloads and uploads</string>
+    <string name="conuse_settings_parallel" translatable="false">Parallel connections: %1$d</string>
+    <string name="conuse_settings_parallel_info" translatable="false">Files are split into parts that travel over several connections at once, then joined in order. Every part and the finished file are size-checked, and only a failed part is downloaded again.\n\nTelegram limits download speed for accounts without Premium. More connections help up to that limit, but cannot match Premium.</string>
+    <string name="conuse_settings_parallel_info_hinglish" translatable="false">Zyada connections se download/upload tez ho sakta hai, lekin bina Premium ke Telegram speed limit karta hai.</string>
+    <string name="conuse_settings_other_header" translatable="false">More</string>
+    <string name="conuse_download_manager" translatable="false">Download manager</string>
+    <!-- Download manager -->
+    <string name="conuse_dm_empty" translatable="false">No downloads or uploads yet.\nFiles bigger than 256 KB show up here while they transfer.</string>
+    <string name="conuse_dm_summary" translatable="false">%1$d active · %2$s</string>
+    <string name="conuse_dm_clear_finished" translatable="false">Clear finished</string>
+    <string name="conuse_dm_pause" translatable="false">Pause</string>
+    <string name="conuse_dm_resume" translatable="false">Resume</string>
+    <string name="conuse_dm_cancel" translatable="false">Cancel</string>
+    <string name="conuse_dm_state_paused" translatable="false">Paused</string>
+    <string name="conuse_dm_state_done" translatable="false">Done</string>
+    <string name="conuse_dm_state_failed" translatable="false">Failed</string>
+    <string name="conuse_dm_state_cancelled" translatable="false">Cancelled</string>
+    <string name="conuse_dm_left" translatable="false">%1$s left</string>
+    <string name="conuse_dm_upload_paused_note" translatable="false">A paused upload shows as not sent in the chat until you resume it.</string>
+    <string name="conuse_about_privacy" translatable="false">Login sessions are stored only on this phone. AI provider keys you add are encrypted on the device and are never included in backups.</string>
+    <string name="conuse_about_downloads" translatable="false">**Downloads:** download only what you are allowed to. You are responsible for respecting copyright and the terms of each site. YouTube downloads use NewPipe Extractor (GPL-3.0), so this build as a whole is shared under GPL-3.0.</string>
+</resources>

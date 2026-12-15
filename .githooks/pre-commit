@@ -1,0 +1,12 @@
+#!/bin/sh
+# Conuse: blocks a commit that contains secrets or private data (keys, tokens, passwords, phone numbers,
+# UPI IDs, e-mails, keystores, databases, logs...). Turn it on once per clone:
+#     git config core.hooksPath .githooks
+# Your own private words (names, numbers, usernames) can be checked too, from a file OUTSIDE the repo:
+#     CONUSE_PRIVATE_WORDS=/path/outside/repo/private-words.txt
+PY=$(command -v python3 || command -v python)
+if [ -z "$PY" ]; then echo "pre-commit: Python not found, secret scan skipped" >&2; exit 0; fi
+"$PY" conuse-tools/secret_scan.py --staged || {
+  echo "Commit blocked: conuse-tools/secret_scan.py found something (list above). Remove it, or if it is truly harmless add it to conuse-tools/secret_scan_allow.txt with a reason." >&2
+  exit 1
+}

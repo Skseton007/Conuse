@@ -1,0 +1,31 @@
+{
+  "manifest_version": 2,
+  "name": "Conuse browser helper",
+  "version": "1.9",
+  "description": "Built-in part of the Conuse browser: page scripts (YouTube cleaner), reader mode, site icons and video tools.",
+  "browser_specific_settings": {
+    "gecko": { "id": "helper@conuse.app" }
+  },
+  "permissions": [
+    "nativeMessaging",
+    "nativeMessagingFromContent",
+    "geckoViewAddons",
+    "<all_urls>"
+  ],
+  "content_security_policy": "script-src 'self' 'unsafe-eval'; object-src 'self'",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["Readability.js", "content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["video.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ]
+}

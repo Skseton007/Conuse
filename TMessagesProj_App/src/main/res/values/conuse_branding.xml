@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conuse branding. Resources here override the upstream TMessagesProj ones of the same name. -->
+<resources>
+    <string name="AppName" translatable="false">Conuse</string>
+    <string name="AppNameBeta" translatable="false">Conuse Beta</string>
+    <color name="conuse_icon_background">#2f235e</color>
+</resources>

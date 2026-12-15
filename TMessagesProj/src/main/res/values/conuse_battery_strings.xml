@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conuse battery update (2026-12-10) -->
+<resources>
+    <string name="conuse_battery_section" translatable="false">Battery</string>
+    <string name="conuse_keepalive_switch" translatable="false">Get messages in the background</string>
+    <string name="conuse_keepalive_info" translatable="false">Conuse has no push service, so it keeps one light connection open for new messages and shows a quiet notification. Off = messages arrive only when you open Conuse. Nothing else (browser, AI) runs in the background.</string>
+    <string name="conuse_keepalive_info_hinglish" translatable="false">Conuse ke paas push service nahi hai, isliye naye messages ke liye ek halka connection khula rehta hai (ek chhoti notification dikhti hai). Off = messages sirf Conuse kholne par aayenge.</string>
+    <string name="conuse_keepalive_push_ok" translatable="false">Push works on this phone, so no background connection is needed.</string>
+    <string name="conuse_keepalive_title" translatable="false">Connected for new messages</string>
+    <string name="conuse_keepalive_text" translatable="false">A light connection so your messages arrive on time</string>
+</resources>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conuse Phase 4: Channel Tools strings (English, plus Hinglish where easy). -->
+<resources>
+    <string name="conuse_ch_title" translatable="false">Channel Tools</string>
+    <string name="conuse_ch_row" translatable="false">Channel Tools</string>
+    <string name="conuse_ch_section" translatable="false">Channels and groups</string>
+    <string name="conuse_ch_intro" translatable="false">Bulk tools for channels and groups where you are the owner or an admin. Jobs run slowly on purpose, inside Telegram\'s limits: small gaps between actions, Telegram\'s \"please wait\" (flood wait) is obeyed, and an unfinished job can be resumed where it stopped. Every job shows a preview first and a report at the end.</string>
+    <string name="conuse_ch_intro_hinglish" translatable="false">Sirf un channels/groups par kaam karta hai jahan aap owner ya admin ho. Kaam dheere-dheere hota hai taaki Telegram limit na lage. Pehle preview, aakhir mein report.</string>
+    <string name="conuse_ch_tools" translatable="false">Tools</string>
+    <string name="conuse_ch_bulk_edit" translatable="false">Bulk edit posts</string>
+    <string name="conuse_ch_profile" translatable="false">Rename, photo and description</string>
+    <string name="conuse_ch_copy" translatable="false">Copy posts to another channel</string>
+    <string name="conuse_ch_bots" translatable="false">Your bots: name, bio, picture</string>
+    <string name="conuse_ch_stats_note" translatable="false">Channel statistics: use Telegram\'s built-in stats (open the channel → ⋮ → Statistics). Conuse adds nothing here.</string>
+    <string name="conuse_ch_job_header" translatable="false">Job</string>
+    <string name="conuse_ch_counts" translatable="false">%1$d changed · %2$d unchanged · %3$d failed</string>
+    <string name="conuse_ch_paused" translatable="false">paused</string>
+    <string name="conuse_ch_pause" translatable="false">Pause</string>
+    <string name="conuse_ch_resume" translatable="false">Resume</string>
+    <string name="conuse_ch_stop" translatable="false">Stop</string>
+    <string name="conuse_ch_discard" translatable="false">Discard</string>
+    <string name="conuse_ch_unfinished" translatable="false">Unfinished job from before: %1$s. Resume checks again and continues where it stopped.</string>
+    <string name="conuse_ch_last_report" translatable="false">Last report</string>
+    <string name="conuse_ch_no_job" translatable="false">No job running.</string>
+    <string name="conuse_ch_busy_title" translatable="false">A job is running</string>
+    <string name="conuse_ch_busy" translatable="false">Only one job runs at a time. Wait for it to finish, or stop it in Channel Tools.</string>
+    <string name="conuse_ch_preview_title" translatable="false">Preview</string>
+    <string name="conuse_ch_preview" translatable="false">Preview</string>
+    <string name="conuse_ch_start" translatable="false">Start</string>
+    <string name="conuse_ch_report_title" translatable="false">Report</string>
+    <string name="conuse_ch_select_all" translatable="false">Select all</string>
+    <string name="conuse_ch_pick_chats" translatable="false">Chats (you are owner or admin)</string>
+    <string name="conuse_ch_load_all" translatable="false">Load all my chats</string>
+    <string name="conuse_ch_no_admin_chats" translatable="false">No channels or groups where you are owner or admin were found yet. Tap \"Load all my chats\".</string>
+    <string name="conuse_ch_need_chats" translatable="false">Pick at least one chat.</string>
+    <string name="conuse_ch_need_change" translatable="false">Fill in at least one thing to change.</string>
+    <string name="conuse_ch_loading" translatable="false">Loading…</string>
+
+    <string name="conuse_ch_bulk_edit_info" translatable="false">Changes the text and captions of posts. Channels: every post (you need the \"edit messages\" right). Groups: only your own messages. Forwarded posts and posts with bot buttons are skipped. Running it twice is safe.</string>
+    <string name="conuse_ch_replace_header" translatable="false">Find and replace</string>
+    <string name="conuse_ch_find_hint" translatable="false">Find (word, link or @username)</string>
+    <string name="conuse_ch_replace_hint" translatable="false">Replace with (empty = remove)</string>
+    <string name="conuse_ch_whole_word" translatable="false">Whole word only</string>
+    <string name="conuse_ch_match_case" translatable="false">Match upper/lower case</string>
+    <string name="conuse_ch_footer_header" translatable="false">Footer line</string>
+    <string name="conuse_ch_footer_hint" translatable="false">Added at the end of every post (once)</string>
+    <string name="conuse_ch_need_find_or_footer" translatable="false">Type something to find, or a footer line.</string>
+
+    <string name="conuse_ch_profile_info" translatable="false">Gives all picked chats the same name, description and/or photo. You need the \"change info\" right.</string>
+    <string name="conuse_ch_new_values" translatable="false">New values (empty = keep)</string>
+    <string name="conuse_ch_new_name_hint" translatable="false">New name</string>
+    <string name="conuse_ch_change_about" translatable="false">Change description</string>
+    <string name="conuse_ch_new_about_hint" translatable="false">New description</string>
+    <string name="conuse_ch_photo_header" translatable="false">Photo</string>
+    <string name="conuse_ch_pick_photo" translatable="false">Pick a new photo</string>
+    <string name="conuse_ch_photo_none" translatable="false">keep</string>
+    <string name="conuse_ch_photo_uploading" translatable="false">uploading…</string>
+    <string name="conuse_ch_photo_ready" translatable="false">ready</string>
+    <string name="conuse_ch_photo_clear" translatable="false">Don\'t change the photo</string>
+
+    <string name="conuse_ch_copy_info" translatable="false">Copies whole posts (files, captions, albums) from one of your channels or groups to another, oldest first, without the \"Forwarded from\" line. Made for moving your own content. Telegram blocks this if the source has \"Restrict saving content\" on.</string>
+    <string name="conuse_ch_copy_chats" translatable="false">From and to</string>
+    <string name="conuse_ch_from" translatable="false">From</string>
+    <string name="conuse_ch_to" translatable="false">To</string>
+    <string name="conuse_ch_choose" translatable="false">Choose</string>
+    <string name="conuse_ch_range" translatable="false">Which posts</string>
+    <string name="conuse_ch_range_all" translatable="false">All posts</string>
+    <string name="conuse_ch_range_last" translatable="false">Only the newest posts</string>
+    <string name="conuse_ch_range_from" translatable="false">From a post number onwards</string>
+    <string name="conuse_ch_range_last_hint" translatable="false">How many (e.g. 50)</string>
+    <string name="conuse_ch_range_from_hint" translatable="false">Post number (from its link t.me/…/123)</string>
+    <string name="conuse_ch_need_source_target" translatable="false">Choose both chats.</string>
+    <string name="conuse_ch_need_number" translatable="false">Type a number.</string>
+
+    <string name="conuse_ch_bots_info" translatable="false">Telegram lets the owner of a bot change its name, bio, description and picture directly, the same thing @BotFather does. Conuse uses that, so you don\'t need to chat with @BotFather or paste a bot token. Works only for bots created by this account. The bot\'s @username can only be changed in @BotFather.</string>
+    <string name="conuse_ch_bots_info_hinglish" translatable="false">Sirf aapke apne bots (jo is account se bane hain). BotFather se chat ya token ki zarurat nahi.</string>
+    <string name="conuse_ch_bot_name_hint" translatable="false">New name</string>
+    <string name="conuse_ch_change_bot_about" translatable="false">Change bio (short text on the profile)</string>
+    <string name="conuse_ch_bot_about_hint" translatable="false">New bio (up to 120 characters)</string>
+    <string name="conuse_ch_change_bot_desc" translatable="false">Change description (\"What can this bot do?\")</string>
+    <string name="conuse_ch_bot_desc_hint" translatable="false">New description (up to 512 characters)</string>
+    <string name="conuse_ch_pick_bots" translatable="false">Your bots</string>
+    <string name="conuse_ch_no_bots" translatable="false">This account owns no bots.</string>
+    <string name="conuse_ch_need_bots" translatable="false">Pick at least one bot.</string>
+</resources>

@@ -1,0 +1,53 @@
+name: CI
+
+# Build check on every push and pull request: secret scan + Java compile + unit tests.
+# A full APK build (lots of native code) takes too long for every push on free runners; the
+# Release workflow (and scripts/release.py on a PC) does that.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 conuse-tools/secret_scan.py
+
+  unit-tests:
+    needs: secret-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK parts
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "platforms;android-37.2" \
+            "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1" > /dev/null
+      - name: local.properties with DUMMY values (CI never sees real keys)
+        run: |
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "conuse.apiId=1"
+            echo "conuse.apiHash=ci-dummy-not-a-real-hash"
+          } > local.properties
+      - name: Compile + unit tests
+        run: ./gradlew :TMessagesProj:testDebugUnitTest --console=plain

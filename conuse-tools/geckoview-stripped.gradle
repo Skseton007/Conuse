@@ -1,0 +1,108 @@
+// Conuse: GeckoView ships its own copy of WebRTC's Java classes (org.webrtc.*), and so does Telegram
+// (TMessagesProj_Modules/webrtc, used by calls). Two copies of a class break the release build (R8) and
+// leave it to chance which one runs. Telegram's native call code is bound to Telegram's copy, so this
+// script repacks GeckoView without the classes Telegram already has, into a local Maven folder under
+// build/ (never committed), as org.mozilla.geckoview:geckoview-conuse. Gecko's camera code then uses
+// Telegram's classes; the one method it needs that Telegram lacks (CameraEnumerator.isInfrared) is
+// added there as a default method.
+//
+// Apply from both TMessagesProj and TMessagesProj_App (the app resolves the dependency too).
+
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+ext.conuseGeckoVersion = '161.0.20261130185826'
+def conuseRepo = new File(rootDir, 'build/conuse-maven')
+
+repositories {
+    maven {
+        url conuseRepo.toURI()
+        content { includeModule 'org.mozilla.geckoview', 'geckoview-conuse' }
+    }
+    // the original, to repack (and its own dependencies)
+    maven {
+        url 'https://maven.mozilla.org/maven2/'
+        content { includeGroup 'org.mozilla.geckoview' }
+    }
+}
+
+def version = ext.conuseGeckoVersion
+def outDir = new File(conuseRepo, "org/mozilla/geckoview/geckoview-conuse/$version")
+def outAar = new File(outDir, "geckoview-conuse-${version}.aar")
+def outPom = new File(outDir, "geckoview-conuse-${version}.pom")
+def telegramSources = new File(rootDir, 'TMessagesProj_Modules/webrtc/src/main/java/org/webrtc')
+
+if (!outAar.exists() || !outPom.exists()) {
+    def detached = { String notation ->
+        def c = configurations.detachedConfiguration(dependencies.create(notation))
+        c.transitive = false
+        c.singleFile
+    }
+    File aar = detached("org.mozilla.geckoview:geckoview:${version}@aar")
+    File pom = detached("org.mozilla.geckoview:geckoview:${version}@pom")
+
+    // classes Telegram's WebRTC module defines, as paths below org/webrtc ("audio/WebRtcAudioRecord");
+    // inner classes go with their outer class
+    Set<String> telegram = new HashSet<>()
+    telegramSources.eachFileRecurse { f ->
+        if (f.name.endsWith('.java')) {
+            telegram.add(telegramSources.toPath().relativize(f.toPath()).toString().replace(File.separator, '/') - '.java')
+        }
+    }
+    if (telegram.size() < 50) {
+        throw new GradleException("Conuse: Telegram's org.webrtc sources not found in $telegramSources")
+    }
+
+    // org/webrtc/[sub/]Name.class or Name$Inner.class
+    def classPattern = java.util.regex.Pattern.compile('^org/webrtc/((?:[^/$]+/)*[^/$]+)([$][^/]*)?[.]class$')
+    def strip = { byte[] jarBytes ->
+        def out = new ByteArrayOutputStream()
+        int dropped = 0
+        new ZipOutputStream(out).withCloseable { zout ->
+            new ZipInputStream(new ByteArrayInputStream(jarBytes)).withCloseable { zin ->
+                ZipEntry e
+                while ((e = zin.nextEntry) != null) {
+                    String n = e.name
+                    def m = classPattern.matcher(n)
+                    if (m.matches() && telegram.contains(m.group(1))) {
+                        dropped++
+                        continue
+                    }
+                    zout.putNextEntry(new ZipEntry(n))
+                    zout.write(zin.readAllBytes())
+                    zout.closeEntry()
+                }
+            }
+        }
+        logger.lifecycle("Conuse: GeckoView without $dropped org.webrtc classes that Telegram already has")
+        out.toByteArray()
+    }
+
+    outDir.mkdirs()
+    def tmp = new File(outDir, outAar.name + '.tmp')
+    new ZipOutputStream(new FileOutputStream(tmp)).withCloseable { zout ->
+        new ZipInputStream(new FileInputStream(aar)).withCloseable { zin ->
+            ZipEntry e
+            while ((e = zin.nextEntry) != null) {
+                byte[] data = zin.readAllBytes()
+                if (e.name == 'classes.jar') data = strip(data)
+                ZipEntry ne = new ZipEntry(e.name)
+                if (e.method == ZipEntry.STORED) {
+                    // native libraries stay uncompressed, as in the original
+                    def crc = new java.util.zip.CRC32()
+                    crc.update(data)
+                    ne.method = ZipEntry.STORED
+                    ne.size = data.length
+                    ne.compressedSize = data.length
+                    ne.crc = crc.value
+                }
+                zout.putNextEntry(ne)
+                zout.write(data)
+                zout.closeEntry()
+            }
+        }
+    }
+    outPom.text = pom.text.replaceFirst('<artifactId>geckoview</artifactId>', '<artifactId>geckoview-conuse</artifactId>')
+    tmp.renameTo(outAar)
+}

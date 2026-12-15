@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conuse Phase 6: browser module and YouTube section. -->
+<resources>
+    <string name="conuse_br_section" translatable="false">Browser</string>
+    <string name="conuse_br_title" translatable="false">Browser</string>
+    <string name="conuse_br_open" translatable="false">Open the browser</string>
+    <string name="conuse_br_button" translatable="false">Browser</string>
+    <string name="conuse_br_address_hint" translatable="false">Search %1$s or type an address</string>
+    <string name="conuse_br_new_tab" translatable="false">New tab</string>
+    <string name="conuse_br_close_tab" translatable="false">Close this tab</string>
+    <string name="conuse_br_tabs" translatable="false">Tabs (%1$d)</string>
+    <string name="conuse_br_bookmark" translatable="false">Bookmark this page</string>
+    <string name="conuse_br_unbookmark" translatable="false">Remove bookmark</string>
+    <string name="conuse_br_bookmarks" translatable="false">Bookmarks</string>
+    <string name="conuse_br_history" translatable="false">History</string>
+    <string name="conuse_br_youtube" translatable="false">YouTube (distraction-free)</string>
+    <string name="conuse_br_home" translatable="false">Home page</string>
+    <string name="conuse_br_reload" translatable="false">Reload</string>
+    <string name="conuse_br_forward" translatable="false">Forward</string>
+    <string name="conuse_br_settings" translatable="false">Browser settings</string>
+    <string name="conuse_br_empty" translatable="false">Nothing here yet.</string>
+    <string name="conuse_br_clear_history" translatable="false">Clear history and cookies</string>
+    <string name="conuse_br_cleared" translatable="false">Cleared</string>
+    <string name="conuse_br_search_engine" translatable="false">Search engine</string>
+    <string name="conuse_br_home_page" translatable="false">Home page</string>
+    <string name="conuse_br_adblock" translatable="false">Ad and tracker blocker</string>
+    <string name="conuse_br_adblock_on" translatable="false">Block ads and trackers</string>
+    <string name="conuse_br_lists_auto" translatable="false">Update filter lists every week</string>
+    <string name="conuse_br_lists_update" translatable="false">Update filter lists now</string>
+    <string name="conuse_br_lists_never" translatable="false">not downloaded yet</string>
+    <string name="conuse_br_lists_ok" translatable="false">Filter lists updated.</string>
+    <string name="conuse_br_rules" translatable="false">%1$d blocking rules · %2$d hiding rules</string>
+    <string name="conuse_br_adblock_info" translatable="false">Uses the standard EasyList and EasyPrivacy filter lists (downloaded from easylist.to) plus a small built-in list. On YouTube, ads follow the \"Block YouTube ads\" switch in the YouTube section below.</string>
+    <string name="conuse_br_engine" translatable="false">Web engine: %1$s. The browser is a separate module, so a Firefox (GeckoView) engine can be added later.</string>
+    <string name="conuse_br_dl_done" translatable="false">Done</string>
+    <string name="conuse_br_dl_failed" translatable="false">Failed — tap to remove</string>
+    <string name="conuse_br_dl_waiting" translatable="false">Waiting for network</string>
+    <string name="conuse_br_dl_hint" translatable="false">Saved in the phone\'s Downloads folder. Tap a finished file to open it, an unfinished one to cancel it.</string>
+    <string name="conuse_br_dl_no_app" translatable="false">No app to open this file</string>
+
+    <string name="conuse_yt_title" translatable="false">YouTube section</string>
+    <string name="conuse_yt_open" translatable="false">Open YouTube</string>
+    <string name="conuse_yt_enabled" translatable="false">Remove distractions on YouTube</string>
+    <string name="conuse_yt_info" translatable="false">Works like the Unhook extension (written from scratch for Conuse): it hides parts of YouTube pages and keeps them hidden while you move around. Each switch is separate. \"Block YouTube ads\" also removes video ads and ad banners (YouTube may sometimes show a warning or pause a video; using it signed in is against YouTube\'s terms). It never plays in the background and never downloads videos.</string>
+    <!-- launcher long-press shortcuts -->
+    <string name="conuse_sc_new_tab" translatable="false">New tab</string>
+    <string name="conuse_sc_incognito" translatable="false">Incognito tab</string>
+    <string name="conuse_sc_incognito_long" translatable="false">New incognito tab</string>
+    <string name="conuse_sc_scan_qr" translatable="false">Scan QR</string>
+    <string name="conuse_sc_scan_qr_long" translatable="false">Scan a QR code</string>
+    <string name="conuse_sc_downloads" translatable="false">Downloads</string>
+</resources>

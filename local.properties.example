@@ -1,0 +1,20 @@
+# Copy this file to "local.properties" (same folder) and fill in YOUR OWN values.
+# local.properties is git-ignored: never commit it.
+
+# Android SDK folder
+sdk.dir=C\:\\Android\\sdk
+
+# Your own Telegram API credentials from https://my.telegram.org -> "API development tools".
+# Never use or publish someone else's.
+conuse.apiId=YOUR_API_ID
+conuse.apiHash=YOUR_API_HASH
+
+# Optional: path to YOUR keystore.properties (see keystore.properties.example). Without it,
+# builds are signed with Android's standard debug key from ~/.android (fine for testing, not for releases).
+conuse.keystoreProperties=C\:\\path\\outside\\the\\repo\\keystore.properties
+
+# Optional: your own Google Maps API key (location sharing maps). Without it the map stays blank.
+conuse.mapsApiKey=YOUR_GOOGLE_MAPS_API_KEY
+
+# Optional: CPU types for debug builds (faster builds). Release builds always make all of them.
+conuse.debugAbis=arm64-v8a,x86_64

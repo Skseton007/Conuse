@@ -1,0 +1,17 @@
+# gitleaks config for Conuse (used by the GitHub Actions "Secret scan" job).
+title = "Conuse"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Third-party code (upstream Telegram native libraries) and known FAKE test values"
+paths = [
+  '''^TMessagesProj/jni/''',
+  '''^TMessagesProj_Modules/''',
+  '''^TMessagesProj/src/test/java/com/conuse/ai/ConsentTest\.java$''',
+  '''^conuse-tools/secret_scan\.py$''',
+]
+regexes = [
+  '''AIzaSy0{33}''',  # placeholder Firebase key in google-services.json
+]

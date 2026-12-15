@@ -1,0 +1,57 @@
+.idea/
+.gradle/
+build/
+obj/
+*.iml
+local.properties
+TMessagesProj/.cxx/
+TMessagesProj/jniLibs/
+TMessagesProj/jniRes/
+**/.DS_Store
+TMessagesProj/afat/
+TMessagesProj_App/afat/
+TMessagesProj_AppHockeyApp/afat/
+TMessagesProj_AppStandalone/afat/
+TMessagesProj_AppHuawei/afat/
+TMessagesProj/jni/ffmpeg/build_android
+
+# --- Conuse: secrets never go in git ---
+keystore.properties
+*.jks
+conuse-secrets/
+# A real Firebase config, if you add one, goes here instead of over the committed placeholder:
+google-services.real.json
+
+# --- Conuse: never commit (keys, private data, build outputs) ---
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+*.session
+tgnet.dat
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.log
+*.hprof
+*.apk
+*.aab
+*.apks
+*.idsig
+mapping.txt
+private-words.txt
+*-private-words.txt
+/releases/
+/tmp/
+# raw phone screenshots stay local; only reviewed images go to docs/screenshots and docs/media
+screenshots-raw/
+# Git LFS adds these on some PCs; Conuse does not use LFS
+.githooks/post-checkout
+.githooks/post-commit
+.githooks/post-merge
+.githooks/pre-push

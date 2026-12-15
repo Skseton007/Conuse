@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conuse: accounts screen (default account + order). -->
+<resources>
+    <string name="conuse_acc_title">Accounts</string>
+    <string name="conuse_acc_row">Accounts: order and default</string>
+    <string name="conuse_acc_info">Tap the star to make an account the default. The default account opens every time Conuse starts. If it is removed, the first account in this list opens instead.\n\nHold the handle and drag to change the order. This order is used everywhere accounts are listed. New accounts are added at the bottom.</string>
+    <string name="conuse_acc_cap">You can add up to %1$d accounts. Each logged-in account keeps its own connection, so many accounts use more RAM, battery and about 11 MB of storage each. Telegram may also look closely at one phone with very many accounts.</string>
+    <string name="conuse_acc_none">No accounts logged in.</string>
+    <string name="conuse_acc_default">Default</string>
+    <string name="conuse_acc_default_set">%1$s is now the default account</string>
+    <string name="conuse_acc_default_off">No default account: Conuse opens the account you used last</string>
+    <string name="conuse_acc_test_add">Test: add 12 fake rows</string>
+    <string name="conuse_acc_test_remove">Test: remove fake rows</string>
+    <!-- update Phase 10 -->
+    <string name="conuse_switcher_title">Section switcher position</string>
+    <string name="conuse_switcher_top">Top</string>
+    <string name="conuse_switcher_bottom">Bottom</string>
+    <string name="conuse_switcher_info">Where the Telegram | Browser tabs sit. Bottom puts them as the lowest row, under Telegram\'s tabs, the message box and the browser bar. They step aside while the keyboard is open. Changes at once.</string>
+</resources>

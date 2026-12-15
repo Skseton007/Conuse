@@ -1,0 +1,228 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.telegram.build-app-plugin'
+
+apply from: "$rootDir/conuse-tools/geckoview-stripped.gradle" // Conuse
+
+repositories {
+    mavenCentral()
+    google()
+    // Conuse: GeckoView (Firefox engine) for the browser
+    maven {
+        url 'https://maven.mozilla.org/maven2/'
+        content { includeGroup 'org.mozilla.geckoview' }
+    }
+    // Conuse: NewPipe Extractor (YouTube downloads)
+    maven {
+        url 'https://jitpack.io'
+        content { includeGroupByRegex 'com[.]github[.]TeamNewPipe.*' }
+    }
+}
+
+configurations {
+    compile.exclude module: 'support-v4'
+}
+
+configurations.all {
+    exclude group: 'com.google.firebase', module: 'firebase-core'
+    exclude group: 'androidx.recyclerview', module: 'recyclerview'
+}
+
+dependencies {
+    implementation project(':TMessagesProj')
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
+    implementation files('../TMessagesProj/libs/libgsaverification-client.aar')
+}
+
+android {
+    compileSdk { version = release(37) { minorApiLevel = 2 } } // Conuse: GeckoView needs 37.2 (was 36; targetSdk unchanged)
+    buildToolsVersion '36.0.0'
+
+    defaultConfig.applicationId = APP_PACKAGE
+
+
+    lint {
+        disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+
+        coreLibraryDesugaringEnabled true
+    }
+
+    androidResources {
+        noCompress += "pack"
+        localeFilters += ["zz"]
+    }
+
+    // Conuse: signing key comes from a private properties file outside the repo, whose path is
+    // set in local.properties as conuse.keystoreProperties. Falls back to upstream's dummy key.
+    def conuseSigning = new Properties()
+    def localPropsFile = rootProject.file('local.properties')
+    if (localPropsFile.exists()) {
+        def localProps = new Properties()
+        localPropsFile.withInputStream { localProps.load(it) }
+        def ksPropsPath = localProps.getProperty('conuse.keystoreProperties')
+        if (ksPropsPath && new File(ksPropsPath).exists()) {
+            new File(ksPropsPath).withInputStream { conuseSigning.load(it) }
+        }
+    }
+    // No own key (fresh clone): Android's standard debug key in ~/.android (made by Android Studio / the SDK).
+    // Fine for testing; real releases are signed with the owner's key (see keystore.properties.example).
+    def conuseOwnKey = conuseSigning.getProperty('RELEASE_STORE_FILE') != null
+    def signStoreFile = conuseOwnKey ? file(conuseSigning.getProperty('RELEASE_STORE_FILE')) : file(System.getProperty('user.home') + '/.android/debug.keystore')
+    def signStorePassword = conuseOwnKey ? conuseSigning.getProperty('RELEASE_STORE_PASSWORD') : 'android'
+    def signKeyAlias = conuseOwnKey ? conuseSigning.getProperty('RELEASE_KEY_ALIAS') : 'androiddebugkey'
+    def signKeyPassword = conuseOwnKey ? conuseSigning.getProperty('RELEASE_KEY_PASSWORD') : 'android'
+
+    signingConfigs {
+        debug {
+            storeFile signStoreFile
+            storePassword signStorePassword
+            keyAlias signKeyAlias
+            keyPassword signKeyPassword
+        }
+
+        release {
+            storeFile signStoreFile
+            storePassword signStorePassword
+            keyAlias signKeyAlias
+            keyPassword signKeyPassword
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false // Conuse: libs stay in the APK (no 200+ MB extracted copy)
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+            jniDebuggable true
+            signingConfig signingConfigs.debug
+            applicationIdSuffix ".beta"
+            minifyEnabled false
+            shrinkResources false
+            multiDexEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
+            ndk.debugSymbolLevel = 'FULL'
+        }
+
+        standalone {
+            debuggable false
+            jniDebuggable false
+            signingConfig signingConfigs.release
+            applicationIdSuffix ".web"
+            minifyEnabled true
+            shrinkResources true
+            multiDexEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
+            ndk.debugSymbolLevel = 'FULL'
+        }
+
+        release {
+            debuggable false
+            jniDebuggable false
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            multiDexEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
+            ndk.debugSymbolLevel = 'FULL'
+        }
+    }
+
+    sourceSets.debug {
+        manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest.xml'
+    }
+
+    sourceSets.standalone {
+        manifest.srcFile '../TMessagesProj/config/release/AndroidManifest.xml'
+    }
+
+    sourceSets.release {
+        manifest.srcFile '../TMessagesProj/config/release/AndroidManifest.xml'
+    }
+
+    // Conuse: release builds also give one APK per ABI (smaller) next to the universal APK.
+    // AGP does not allow ndk.abiFilters together with ABI splits, so the flavors skip them then.
+    def conuseAbiSplits = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+    splits {
+        abi {
+            enable conuseAbiSplits
+            reset()
+            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+            universalApk true
+        }
+    }
+
+    flavorDimensions = ["minApi"]
+
+    productFlavors {
+        bundleAfat {
+            if (!conuseAbiSplits) {
+                ndk {
+                    abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+                }
+            }
+            buildConfigField "boolean", "BUNDLE", "true"
+        }
+        afat {
+            if (!conuseAbiSplits) {
+                ndk {
+                    abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+                }
+            }
+            sourceSets.debug {
+                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
+            }
+            sourceSets.release {
+                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
+            }
+            sourceSets.standalone {
+                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
+            }
+            buildConfigField "boolean", "BUNDLE", "false"
+        }
+    }
+
+    defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE)
+
+    defaultConfig {
+        minSdk 23
+        targetSdk 36
+        versionName APP_VERSION_NAME
+        ndkVersion "27.2.12479018"
+
+        multiDexEnabled true
+
+        vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
+
+        externalNativeBuild {
+            cmake {
+                version '3.22.1'
+                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' // , '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                targets 'tmessages.49', 'twidget'
+            }
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+    namespace 'org.telegram.messenger.regular'
+
+    lint {
+        checkReleaseBuilds = false
+    }
+}
+
+// Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.
+telegramApp {
+    apkName = "app.apk"
+}
+
+apply plugin: 'com.google.gms.google-services'

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conuse TEST builds only (com.conuse.app.beta): lets the in-app updater talk to a local mock
+     GitHub server over "adb reverse" (http://127.0.0.1). Release builds have no such file. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

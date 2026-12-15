@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conuse Phase 3: auto-reply and AI engine (English, plus Hinglish where easy). -->
+<resources>
+    <string name="conuse_ai_section" translatable="false">Auto-reply and AI</string>
+    <string name="conuse_ai_row" translatable="false">Auto-reply and AI</string>
+    <string name="conuse_ai_title" translatable="false">Auto-reply and AI</string>
+    <string name="conuse_ai_master" translatable="false">Auto-reply</string>
+    <string name="conuse_ai_master_on" translatable="false">On: replies to private messages for you</string>
+    <string name="conuse_ai_master_off" translatable="false">Off: nothing is sent</string>
+    <string name="conuse_ai_master_info" translatable="false">Replies only in private 1-to-1 chats, only to messages people send you. Never in groups or channels, never to bots, Saved Messages or Telegram\'s service account, and it never starts a chat.</string>
+    <string name="conuse_ai_master_info_hinglish" translatable="false">Sirf private chat mein, sirf aaye hue message ka reply. Group, channel aur bots ko kabhi nahi.</string>
+    <string name="conuse_ai_no_key_warning" translatable="false">Add at least one AI key in AI providers, otherwise every chat is flagged for you instead of answered.</string>
+    <string name="conuse_ai_battery" translatable="false">Keep running in the background</string>
+    <string name="conuse_ai_battery_on" translatable="false">Allowed</string>
+    <string name="conuse_ai_battery_off" translatable="false">Tap to allow</string>
+    <string name="conuse_ai_battery_info" translatable="false">Auto-reply works only while Conuse is running. Allow Conuse to ignore battery optimisation so Android does not stop it.</string>
+    <string name="conuse_ai_battery_prompt_title" translatable="false">Keep Conuse running?</string>
+    <string name="conuse_ai_battery_prompt" translatable="false">Android may stop Conuse in the background, and then nobody gets an auto-reply. Allow Conuse to ignore battery optimisation on the next screen.\n\nAndroid Conuse ko background mein band kar sakta hai. Agle screen par "Allow" dabaiye.</string>
+    <string name="conuse_ai_allow" translatable="false">Allow</string>
+    <string name="conuse_ai_later" translatable="false">Later</string>
+
+    <string name="conuse_ai_rules_header" translatable="false">Rules</string>
+    <string name="conuse_ai_pause" translatable="false">Pause when I reply myself</string>
+    <string name="conuse_ai_pause_value" translatable="false">If you write in a chat, auto-reply stops for that person</string>
+    <string name="conuse_ai_resume_after" translatable="false">Resume paused chats</string>
+    <string name="conuse_ai_resume_never" translatable="false">Only when I resume them</string>
+    <string name="conuse_ai_resume_minutes" translatable="false">After %1$d min</string>
+    <string name="conuse_ai_resume_hours" translatable="false">After %1$d h</string>
+    <string name="conuse_ai_flag_media" translatable="false">Hand photos, files and stickers to me</string>
+    <string name="conuse_ai_flag_media_value" translatable="false">No reply, the chat is marked \"Needs you\". Off: the AI answers the caption.</string>
+    <string name="conuse_ai_bot_honesty" translatable="false">Answer \"are you a bot?\" honestly</string>
+    <string name="conuse_ai_bot_honesty_value" translatable="false">Replies with your line below and marks the chat</string>
+    <string name="conuse_ai_bot_line" translatable="false">Line for \"are you a bot?\"</string>
+
+    <string name="conuse_ai_setup_header" translatable="false">Set up</string>
+    <string name="conuse_ai_providers" translatable="false">AI providers and keys</string>
+    <string name="conuse_ai_instructions" translatable="false">AI instructions (training)</string>
+    <string name="conuse_ai_knowledge" translatable="false">Channels, posts and payment details</string>
+    <string name="conuse_ai_chats" translatable="false">Chats and block list</string>
+    <string name="conuse_ai_watch_header" translatable="false">Keep an eye on</string>
+    <string name="conuse_ai_needs_you" translatable="false">Needs you</string>
+    <string name="conuse_ai_new_users" translatable="false">Today\'s new users</string>
+
+    <string name="conuse_ai_needs_you_channel" translatable="false">Chats that need you</string>
+    <string name="conuse_ai_needs_you_title" translatable="false">Needs you: %1$s</string>
+    <string name="conuse_ai_needs_you_empty" translatable="false">Nothing waiting. Chats the AI hands to you show up here and at the top of your chat list.</string>
+    <string name="conuse_ai_clear_all" translatable="false">Clear all marks</string>
+    <string name="conuse_ai_service_channel" translatable="false">Background connection</string>
+    <string name="conuse_ai_service_title" translatable="false">Auto-reply is on</string>
+    <string name="conuse_ai_service_text" translatable="false">Conuse is answering private messages for you</string>
+
+    <!-- Providers -->
+    <string name="conuse_ai_providers_title" translatable="false">AI providers</string>
+    <string name="conuse_ai_add_key" translatable="false">Add key</string>
+    <string name="conuse_ai_usage_all" translatable="false">All keys together</string>
+    <string name="conuse_ai_usage_line" translatable="false">%1$s: %2$d replies · %3$s in / %4$s out tokens</string>
+    <string name="conuse_ai_today" translatable="false">Today</string>
+    <string name="conuse_ai_week" translatable="false">This week</string>
+    <string name="conuse_ai_total" translatable="false">Total</string>
+    <string name="conuse_ai_providers_info" translatable="false">The key marked Default is always tried first. If a key fails, the next one is used at once; after all others had a turn, the default is tried again. With no default, keys take turns. Keys are encrypted on this phone and never go into backups.</string>
+    <string name="conuse_ai_providers_info_hinglish" translatable="false">Default key pehle try hoti hai. Fail ho to turant agli key. Keys phone par encrypted rehti hain.</string>
+    <string name="conuse_ai_no_keys" translatable="false">No keys yet. Tap \"Add key\", pick your provider (FreeModel, Groq, OpenAI, Claude, Gemini, DeepSeek, Mistral and more) and paste the key. The model is picked for you.</string>
+    <string name="conuse_ai_default" translatable="false">Default</string>
+    <string name="conuse_ai_make_default" translatable="false">Make default</string>
+    <string name="conuse_ai_test" translatable="false">Test</string>
+    <string name="conuse_ai_edit" translatable="false">Edit</string>
+    <string name="conuse_ai_delete" translatable="false">Delete</string>
+    <string name="conuse_ai_up" translatable="false">↑</string>
+    <string name="conuse_ai_down" translatable="false">↓</string>
+    <string name="conuse_ai_enabled" translatable="false">Enabled</string>
+    <string name="conuse_ai_testing" translatable="false">Testing…</string>
+    <string name="conuse_ai_test_ok" translatable="false">Works: \"%1$s\" in %2$d ms</string>
+    <string name="conuse_ai_test_fail" translatable="false">Failed: %1$s</string>
+    <string name="conuse_ai_delete_confirm" translatable="false">Delete the key \"%1$s\"? Its saved secret is removed from this phone.</string>
+    <string name="conuse_ai_state_untested" translatable="false">Not tested yet</string>
+    <string name="conuse_ai_state_working" translatable="false">Working</string>
+    <string name="conuse_ai_state_invalid" translatable="false">Invalid key</string>
+    <string name="conuse_ai_state_rate" translatable="false">Rate-limited</string>
+    <string name="conuse_ai_state_error" translatable="false">Error</string>
+
+    <!-- Key editor -->
+    <string name="conuse_ai_key_new" translatable="false">New key</string>
+    <string name="conuse_ai_key_edit" translatable="false">Edit key</string>
+    <string name="conuse_ai_key_label" translatable="false">Label (optional, e.g. Groq free)</string>
+    <string name="conuse_ai_key_provider" translatable="false">Provider</string>
+    <string name="conuse_ai_key_model" translatable="false">Model name</string>
+    <string name="conuse_ai_key_base_url" translatable="false">Base URL (e.g. https://api.groq.com/openai/v1)</string>
+    <string name="conuse_ai_key_secret" translatable="false">API key</string>
+    <string name="conuse_ai_choose_model" translatable="false">Choose model</string>
+    <string name="conuse_ai_model_changed" translatable="false">Model set to %1$s</string>
+    <string name="conuse_ai_loading_models" translatable="false">Loading the models this key can use…</string>
+    <string name="conuse_ai_key_model_auto" translatable="false">Model (optional: leave empty and Conuse picks one)</string>
+    <string name="conuse_ai_model_pending" translatable="false">model: picked automatically on first use</string>
+    <string name="conuse_ai_model_auto_tag" translatable="false">(auto)</string>
+    <string name="conuse_ai_key_server" translatable="false">Server: %1$s (filled in for you)</string>
+    <string name="conuse_ai_key_secret_saved" translatable="false">Saved. Leave empty to keep it.</string>
+    <string name="conuse_ai_save" translatable="false">Save</string>
+    <string name="conuse_ai_key_missing_model" translatable="false">Type the model name.</string>
+    <string name="conuse_ai_key_missing_secret" translatable="false">Paste the API key.</string>
+    <string name="conuse_ai_key_missing_url" translatable="false">Type the base URL (starts with https://).</string>
+    <string name="conuse_ai_key_save_failed" translatable="false">Could not encrypt the key on this phone.</string>
+    <string name="conuse_ai_key_info" translatable="false">Only the provider and the key are needed. Leave the model empty and Conuse picks a good one from the provider list (and switches if it is ever retired), or tap Choose model to pick any model yourself. The key is encrypted with Android Keystore and never shown again, logged or backed up.</string>
+
+    <!-- Instructions -->
+    <string name="conuse_ai_instructions_title" translatable="false">AI instructions</string>
+    <string name="conuse_ai_instructions_hint" translatable="false">Everything the AI should know: how to talk, your courses, prices, answers to common questions, what to do when someone asks for payment, which posts to share…</string>
+    <string name="conuse_ai_instructions_info" translatable="false">Saved only when you tap Save (or say yes to the AI). The AI uses only this, your examples and your saved posts. Payment details are never typed here: set where to read them in \"Channels, posts and payment details\".</string>
+    <string name="conuse_ai_instructions_info_hinglish" translatable="false">Yahan likhiye AI ko kya pata hona chahiye. Kabhi bhi badal sakte hain.</string>
+    <string name="conuse_ai_examples" translatable="false">Example questions and answers</string>
+    <string name="conuse_ai_add_example" translatable="false">Add example</string>
+    <string name="conuse_ai_example_q" translatable="false">Question (e.g. Course ki fees kitni hai?)</string>
+    <string name="conuse_ai_example_a" translatable="false">Answer</string>
+    <string name="conuse_ai_voice_header" translatable="false">Voice training</string>
+    <string name="conuse_ai_voice_info" translatable="false">Tap the mic and talk. Your words are turned into text, the AI merges them into the instructions above, and you accept or undo. It may ask you a question back; answer by voice or text.</string>
+    <string name="conuse_ai_voice_talk" translatable="false">🎤 Talk</string>
+    <string name="conuse_ai_voice_listening" translatable="false">Listening… speak now</string>
+    <string name="conuse_ai_voice_merging" translatable="false">Updating the instructions…</string>
+    <string name="conuse_ai_voice_lang" translatable="false">Speech: %1$s</string>
+    <string name="conuse_ai_voice_type" translatable="false">Or type a note / answer</string>
+    <string name="conuse_ai_voice_send" translatable="false">Send</string>
+    <string name="conuse_ai_accept" translatable="false">Accept</string>
+    <string name="conuse_ai_undo" translatable="false">Undo</string>
+    <string name="conuse_ai_voice_pending" translatable="false">New instructions are shown above. Accept to keep them or Undo.</string>
+    <string name="conuse_ai_voice_question" translatable="false">AI asks: %1$s</string>
+    <string name="conuse_ai_voice_unavailable" translatable="false">No speech recognizer on this phone. Type your note instead.</string>
+    <string name="conuse_ai_voice_permission" translatable="false">Allow the microphone, then tap Talk again.</string>
+    <string name="conuse_ai_voice_heard" translatable="false">You said: %1$s</string>
+    <string name="conuse_ai_voice_error" translatable="false">Did not catch that (%1$s). Try again.</string>
+
+    <!-- Knowledge -->
+    <string name="conuse_ai_knowledge_title" translatable="false">Channels and posts</string>
+    <string name="conuse_ai_account_note" translatable="false">For account: %1$s</string>
+    <string name="conuse_ai_allowed_channels" translatable="false">Channels the AI may use</string>
+    <string name="conuse_ai_allowed_info" translatable="false">The AI can only share posts from channels you tick here, not from the rest of your account.</string>
+    <string name="conuse_ai_no_channels" translatable="false">You are not in any channel in this account.</string>
+    <string name="conuse_ai_topics" translatable="false">Topic → post to share</string>
+    <string name="conuse_ai_topics_info" translatable="false">When someone asks about the topic, the AI sends that post as a copy, with no \"Forwarded from\" line, as if you wrote it.</string>
+    <string name="conuse_ai_add_topic" translatable="false">Add topic</string>
+    <string name="conuse_ai_topic" translatable="false">Topic (e.g. Course demo video)</string>
+    <string name="conuse_ai_post_link" translatable="false">Post link (e.g. https://t.me/mychannel/123)</string>
+    <string name="conuse_ai_topic_not_allowed" translatable="false">Tick the channel \"%1$s\" above first.</string>
+    <string name="conuse_ai_payment" translatable="false">Payment details</string>
+    <string name="conuse_ai_payment_info" translatable="false">Never typed into the AI. When someone asks how to pay, Conuse reads them from the one place you pick here and sends them word for word (a photo/QR is sent as a copy). Change that message and every reply changes.</string>
+    <string name="conuse_ai_payment_source" translatable="false">Read from</string>
+    <string name="conuse_ai_payment_none" translatable="false">Not set</string>
+    <string name="conuse_ai_payment_saved_pinned" translatable="false">Pinned message in Saved Messages</string>
+    <string name="conuse_ai_payment_channel_pinned" translatable="false">Pinned post of an allowed channel</string>
+    <string name="conuse_ai_payment_post" translatable="false">A specific post link</string>
+    <string name="conuse_ai_payment_clear" translatable="false">Don\'t send payment details</string>
+    <string name="conuse_ai_payment_check" translatable="false">Check what will be sent</string>
+    <string name="conuse_ai_payment_preview" translatable="false">Will send: %1$s</string>
+    <string name="conuse_ai_payment_media" translatable="false">(post with photo or file, sent as a copy)</string>
+    <string name="conuse_ai_payment_not_found" translatable="false">Nothing found there yet.</string>
+    <string name="conuse_ai_pick_channel" translatable="false">Pick a channel</string>
+    <string name="conuse_ai_checking" translatable="false">Checking…</string>
+
+    <!-- Chats -->
+    <string name="conuse_ai_chats_title" translatable="false">Chats and block list</string>
+    <string name="conuse_ai_chats_info" translatable="false">Tap a chat to switch auto-reply off for it, block it (never auto-reply) or resume it after you replied yourself.</string>
+    <string name="conuse_ai_state_on" translatable="false">Auto-reply on</string>
+    <string name="conuse_ai_state_off" translatable="false">Off for this chat</string>
+    <string name="conuse_ai_state_blocked" translatable="false">Blocked</string>
+    <string name="conuse_ai_state_paused" translatable="false">Paused (you replied)</string>
+    <string name="conuse_ai_turn_on_chat" translatable="false">Turn auto-reply on for this chat</string>
+    <string name="conuse_ai_turn_off_chat" translatable="false">Turn auto-reply off for this chat</string>
+    <string name="conuse_ai_block" translatable="false">Add to block list</string>
+    <string name="conuse_ai_unblock" translatable="false">Remove from block list</string>
+    <string name="conuse_ai_resume" translatable="false">Resume auto-reply now</string>
+    <string name="conuse_ai_open_chat" translatable="false">Open chat</string>
+    <string name="conuse_ai_no_chats" translatable="false">No private chats loaded yet.</string>
+    <string name="conuse_ai_blocked_count" translatable="false">Block list: %1$d</string>
+
+    <!-- New users -->
+    <string name="conuse_ai_new_users_empty" translatable="false">No new users today. The first time someone ever messages you, they get a \"New user\" tag in the chat list and appear here.</string>
+    <string name="conuse_ai_new_users_reply" translatable="false">AI replied: %1$s</string>
+    <string name="conuse_ai_new_users_noreply" translatable="false">AI did not reply</string>
+</resources>

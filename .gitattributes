@@ -1,0 +1,5 @@
+# Conuse: shell scripts, hooks and workflows keep Unix line endings (they run on Linux CI / Git Bash)
+*.sh text eol=lf
+.githooks/* text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

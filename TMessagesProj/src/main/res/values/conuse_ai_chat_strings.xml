@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conuse 2026-12-10: two-way AI instructions talk -->
+<resources>
+    <string name="conuse_aic_card" translatable="false">Talk to the AI</string>
+    <string name="conuse_aic_info" translatable="false">Tap Start talking and just talk, like a phone call: the AI answers out loud in your language and listens again. You can also type. The AI repeats what it understood, asks when something is unclear and warns about clashes or risky rules. Nothing is saved until you say yes or tap Save.</string>
+    <string name="conuse_aic_talk_start" translatable="false">🎙 Start talking</string>
+    <string name="conuse_aic_talk_stop" translatable="false">■ Stop talking</string>
+    <string name="conuse_aic_lang" translatable="false">🌐 Language: %1$s</string>
+    <string name="conuse_aic_lang_title" translatable="false">Talk in which language?</string>
+    <string name="conuse_aic_speaking" translatable="false">🔊 AI is speaking… tap Speak to interrupt</string>
+    <string name="conuse_aic_still_listening" translatable="false">Still listening… say something</string>
+    <string name="conuse_aic_talk_paused" translatable="false">Talk stopped after a long silence. Tap Start talking to go on.</string>
+    <string name="conuse_aic_retrying" translatable="false">Voice problem (%1$s), listening again…</string>
+    <string name="conuse_aic_lang_unsupported" translatable="false">This phone can\'t recognise %1$s speech. Pick another language or type.</string>
+    <string name="conuse_aic_tts_unavailable" translatable="false">This phone has no text-to-speech, so the AI can\'t speak. Install \"Speech Services by Google\" from the Play Store.</string>
+    <string name="conuse_aic_voice_missing" translatable="false">The %1$s voice is not on this phone yet, so the answer is only shown.</string>
+    <string name="conuse_aic_voice_missing_q" translatable="false">The %1$s voice is not installed on this phone. Open the voice download page?</string>
+    <string name="conuse_aic_voice_download" translatable="false">Download</string>
+    <string name="conuse_aic_info_hinglish" translatable="false">Likhkar ya bolkar batayein. AI aapki baat dohrayega, adhuri baat par sawal poochhega, aur aapke "haan / save" bolne par hi save karega. Purane versions History me hain.</string>
+    <string name="conuse_aic_start" translatable="false">Namaste! Batayein auto-reply ko kya karna hai ya kya nahi karna (naam, tone, prices, timing…). Main dohraunga, aur aapke "haan" bolne par hi save karunga.</string>
+    <string name="conuse_aic_hint" translatable="false">Type a message…</string>
+    <string name="conuse_aic_send" translatable="false">Send</string>
+    <string name="conuse_aic_speak" translatable="false">Speak</string>
+    <string name="conuse_aic_voice_mode" translatable="false">Voice mode: %1$s</string>
+    <string name="conuse_aic_on" translatable="false">On</string>
+    <string name="conuse_aic_off" translatable="false">Off</string>
+    <string name="conuse_aic_thinking" translatable="false">AI is thinking…</string>
+    <string name="conuse_aic_heard_nothing" translatable="false">Didn\'t catch that. Tap Speak and try again.</string>
+    <string name="conuse_aic_draft" translatable="false">Draft (not saved yet)</string>
+    <string name="conuse_aic_save" translatable="false">Save</string>
+    <string name="conuse_aic_discard" translatable="false">Discard</string>
+    <string name="conuse_aic_saved_header" translatable="false">Saved instructions (auto-reply uses these)</string>
+    <string name="conuse_aic_save_changes" translatable="false">Save changes</string>
+    <string name="conuse_aic_cancel" translatable="false">Cancel</string>
+    <string name="conuse_aic_history" translatable="false">History</string>
+    <string name="conuse_aic_history_empty" translatable="false">No earlier versions yet.</string>
+    <string name="conuse_aic_restore_q" translatable="false">Restore this version? The current text is kept in History.</string>
+    <string name="conuse_aic_restore" translatable="false">Restore</string>
+    <string name="conuse_aic_restored" translatable="false">Restored.</string>
+    <string name="conuse_aic_saved_toast" translatable="false">Saved. Auto-reply uses the new instructions now.</string>
+    <string name="conuse_aic_unsaved_title" translatable="false">Not saved</string>
+    <string name="conuse_aic_unsaved_text" translatable="false">You have changes that are not saved. Save them?</string>
+    <string name="conuse_aic_warning" translatable="false">⚠ %1$s</string>
+</resources>

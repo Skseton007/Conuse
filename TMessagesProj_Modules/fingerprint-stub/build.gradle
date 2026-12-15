@@ -1,0 +1,18 @@
+// Conuse: compile-only stub of android.hardware.fingerprint.FingerprintManager.
+// Android SDK 37 (needed by GeckoView) no longer ships it, but upstream Telegram code still calls it on
+// older phones. TMessagesProj uses this jar only to compile (compileOnly); at run time the phone's own
+// framework class is used. Nothing from here is packaged in the APK.
+apply plugin: 'java-library'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+def props = new Properties()
+file('../../local.properties').withInputStream { props.load(it) }
+def sdk = props.getProperty('sdk.dir')
+
+dependencies {
+    compileOnly files("${sdk}/platforms/android-37.2/android.jar")
+}
