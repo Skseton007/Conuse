@@ -20,7 +20,7 @@
 
 <sub>All three are on the <a href="https://github.com/Skseton007/Conuse/releases/latest">latest release page</a> with their SHA-256 checksums. Android 6 or newer.</sub>
 
-<img src="docs/screenshots/conuse-overview.png" alt="Conuse screens: chat list with Share and Course Store, Settings, Update, Browser, AI auto-reply, faster downloads" width="100%"/>
+<img src="docs/screenshots/conuse-overview.png" alt="Conuse screens: chat list, Settings, Update, Browser, AI auto-reply, faster downloads" width="100%"/>
 
 <a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&pause=1200&color=6A4BD8&center=true&vCenter=true&width=600&lines=AI+replies+to+your+customers+%F0%9F%A4%96;A+real+browser+inside+Telegram+%F0%9F%8C%90;Up+to+1000+accounts+%F0%9F%91%A5;Updates+itself+from+GitHub+%E2%AC%86%EF%B8%8F" alt="Typing animation"/></a>
 
@@ -93,7 +93,7 @@ own servers; Conuse has **no server of its own**. Your chats stay on Telegram, y
 - Asks each person once whether an AI may answer them (nothing reaches an AI before they say yes).
 - "Needs you" list for chats the AI should not handle (abuse, payment questions, voice messages…).
 - Train it by talking: a hands-free voice mode in many languages.
-- *Example:* a customer writes "price of the course?" at 2 AM → Conuse answers with your price list and
+- *Example:* a customer writes "price of the product?" at 2 AM → Conuse answers with your price list and
   shares your demo post.
 </details>
 
@@ -159,14 +159,13 @@ own servers; Conuse has **no server of its own**. Your chats stay on Telegram, y
 </details>
 
 <details>
-<summary><b>🧭 New in 1.0.0: switcher, Share, Course Store, Update</b></summary>
+<summary><b>🧭 New in 1.0.0: switcher, Share, Update</b></summary>
 
 - **Telegram | Browser** switcher: two clear buttons, at the top or bottom (Settings → Conuse).
 - **Share** button: send Conuse to a friend.
-- **Course Store** button: opens our course store.
 - **Update** page: new versions, What's New, one-tap update, Rollback.
 
-<img src="docs/media/demo.gif" alt="Demo: switcher position, Settings, Update page, browser" width="300"/>
+<img src="docs/media/demo.gif" alt="Demo: switcher position, Settings, browser" width="300"/>
 </details>
 
 ## 🧱 How the app is built
@@ -270,10 +269,9 @@ On a new phone: install, log in, **Restore**, then enter your AI keys again.
 </details>
 
 <details>
-<summary><b>Share and Course Store</b></summary>
+<summary><b>Share</b></summary>
 
 Tap the **share** icon (top of the chat list or Settings → Share) to send Conuse to a friend.
-Tap the **shop** icon (it glows softly) to open the course store.
 </details>
 
 ## 🔄 How updates work
@@ -368,8 +366,6 @@ See **[CHANGELOG.md](CHANGELOG.md)**. The same text is used for release notes an
 "version 2 or later"). Because NewPipe Extractor is GPL-3.0, the built app as a whole is distributed under
 **GPL-3.0**. If you share a modified APK, you must also share its source code. All original copyright notices
 are kept. Conuse is not affiliated with Telegram, Mozilla, Google or YouTube.
-
-🛍️ **Course Store:** <https://linktr.ee/coren0078>
 
 ⭐ **If Conuse helps you, please give this repo a star!** It helps others find it.
 

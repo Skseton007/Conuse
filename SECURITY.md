@@ -9,7 +9,7 @@ Please **do not** open a public issue for security problems.
 
 1. Open the repository on GitHub → **Security** tab → **Report a vulnerability**.
 2. Describe the problem, the Conuse version (Settings → Update), and steps to reproduce.
-3. We will answer there. Other contact: <https://linktr.ee/coren0078>
+3. We will answer there.
 
 ## Supported versions
 

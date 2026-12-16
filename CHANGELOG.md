@@ -11,7 +11,7 @@ The GitHub release notes and the in-app **What's New** screen use the same text.
 First public release.
 
 ### Added
-- **Share** and **Course Store** buttons in the chat list's top bar and in Settings.
+- **Share** button in the chat list's top bar and in Settings.
 - **Settings → Update**: check for new versions, update in one tap, What's New, and Rollback.
 - A small **Update** badge next to the Telegram | Browser buttons when a new version is out.
 - The **Telegram | Browser** switcher is now two clear buttons: one tap switches.
