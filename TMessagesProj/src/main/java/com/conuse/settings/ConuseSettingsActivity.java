@@ -100,8 +100,12 @@ public class ConuseSettingsActivity extends BaseFragment {
         battery.addView(header(context, context.getString(R.string.conuse_battery_section)));
         battery.addView(com.conuse.ui.Ui.check(context, context.getString(R.string.conuse_keepalive_switch),
                 com.conuse.push.KeepAlive.pushWorks() ? context.getString(R.string.conuse_keepalive_push_ok) : null,
-                com.conuse.push.KeepAlive.isEnabled(), false,
+                com.conuse.push.KeepAlive.isEnabled(), true,
                 on -> com.conuse.push.KeepAlive.setEnabled(context, on)));
+        battery.addView(com.conuse.ui.Ui.check(context, com.conuse.ui.L.t("Save mobile data", "मोबाइल डेटा बचाएँ"),
+                com.conuse.ui.L.t("Fewer automatic downloads, videos play on tap, YouTube up to 480p", "कम अपने-आप डाउनलोड, वीडियो टैप पर चलें, YouTube 480p तक"),
+                com.conuse.battery.DataSaver.isOn(), false,
+                com.conuse.battery.DataSaver::setOn));
         content.addView(info(context, context.getString(R.string.conuse_keepalive_info)));
         content.addView(info(context, context.getString(R.string.conuse_keepalive_info_hinglish)));
 

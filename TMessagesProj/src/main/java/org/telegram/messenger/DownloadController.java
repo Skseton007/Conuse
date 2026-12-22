@@ -411,6 +411,15 @@ public class DownloadController extends BaseController implements NotificationCe
         }
     }
 
+    /** Conuse: "Save mobile data" uses Telegram's Low preset for decisions; the user's own presets stay as they are. */
+    private Preset conuseMobilePreset() {
+        return com.conuse.battery.DataSaver.isOn() ? lowPreset : getCurrentMobilePreset();
+    }
+
+    private Preset conuseRoamingPreset() {
+        return com.conuse.battery.DataSaver.isOn() ? lowPreset : getCurrentRoamingPreset();
+    }
+
     public Preset getCurrentWiFiPreset() {
         if (currentWifiPreset == 0) {
             return lowPreset;
@@ -463,9 +472,9 @@ public class DownloadController extends BaseController implements NotificationCe
         if (networkType == StatsController.TYPE_WIFI) {
             return getCurrentWiFiPreset().maxVideoBitrate;
         } else if (networkType == StatsController.TYPE_ROAMING) {
-            return getCurrentRoamingPreset().maxVideoBitrate;
+            return conuseRoamingPreset().maxVideoBitrate;
         } else {
-            return getCurrentMobilePreset().maxVideoBitrate;
+            return conuseMobilePreset().maxVideoBitrate;
         }
     }
 
@@ -482,12 +491,12 @@ public class DownloadController extends BaseController implements NotificationCe
             if (!roamingPreset.enabled) {
                 return 0;
             }
-            masksArray = getCurrentRoamingPreset().mask;
+            masksArray = conuseRoamingPreset().mask;
         } else {
             if (!mobilePreset.enabled) {
                 return 0;
             }
-            masksArray = getCurrentMobilePreset().mask;
+            masksArray = conuseMobilePreset().mask;
         }
         for (int a = 0; a < masksArray.length; a++) {
             int mask = 0;
@@ -514,16 +523,16 @@ public class DownloadController extends BaseController implements NotificationCe
         }
         int mask = 0;
         for (int a = 0; a < 4; a++) {
-            if ((getCurrentMobilePreset().mask[a] & AUTODOWNLOAD_TYPE_PHOTO) != 0 || (getCurrentWiFiPreset().mask[a] & AUTODOWNLOAD_TYPE_PHOTO) != 0 || (getCurrentRoamingPreset().mask[a] & AUTODOWNLOAD_TYPE_PHOTO) != 0) {
+            if ((conuseMobilePreset().mask[a] & AUTODOWNLOAD_TYPE_PHOTO) != 0 || (getCurrentWiFiPreset().mask[a] & AUTODOWNLOAD_TYPE_PHOTO) != 0 || (conuseRoamingPreset().mask[a] & AUTODOWNLOAD_TYPE_PHOTO) != 0) {
                 mask |= AUTODOWNLOAD_TYPE_PHOTO;
             }
-            if ((getCurrentMobilePreset().mask[a] & AUTODOWNLOAD_TYPE_AUDIO) != 0 || (getCurrentWiFiPreset().mask[a] & AUTODOWNLOAD_TYPE_AUDIO) != 0 || (getCurrentRoamingPreset().mask[a] & AUTODOWNLOAD_TYPE_AUDIO) != 0) {
+            if ((conuseMobilePreset().mask[a] & AUTODOWNLOAD_TYPE_AUDIO) != 0 || (getCurrentWiFiPreset().mask[a] & AUTODOWNLOAD_TYPE_AUDIO) != 0 || (conuseRoamingPreset().mask[a] & AUTODOWNLOAD_TYPE_AUDIO) != 0) {
                 mask |= AUTODOWNLOAD_TYPE_AUDIO;
             }
-            if ((getCurrentMobilePreset().mask[a] & AUTODOWNLOAD_TYPE_VIDEO) != 0 || (getCurrentWiFiPreset().mask[a] & AUTODOWNLOAD_TYPE_VIDEO) != 0 || (getCurrentRoamingPreset().mask[a] & AUTODOWNLOAD_TYPE_VIDEO) != 0) {
+            if ((conuseMobilePreset().mask[a] & AUTODOWNLOAD_TYPE_VIDEO) != 0 || (getCurrentWiFiPreset().mask[a] & AUTODOWNLOAD_TYPE_VIDEO) != 0 || (conuseRoamingPreset().mask[a] & AUTODOWNLOAD_TYPE_VIDEO) != 0) {
                 mask |= AUTODOWNLOAD_TYPE_VIDEO;
             }
-            if ((getCurrentMobilePreset().mask[a] & AUTODOWNLOAD_TYPE_DOCUMENT) != 0 || (getCurrentWiFiPreset().mask[a] & AUTODOWNLOAD_TYPE_DOCUMENT) != 0 || (getCurrentRoamingPreset().mask[a] & AUTODOWNLOAD_TYPE_DOCUMENT) != 0) {
+            if ((conuseMobilePreset().mask[a] & AUTODOWNLOAD_TYPE_DOCUMENT) != 0 || (getCurrentWiFiPreset().mask[a] & AUTODOWNLOAD_TYPE_DOCUMENT) != 0 || (conuseRoamingPreset().mask[a] & AUTODOWNLOAD_TYPE_DOCUMENT) != 0) {
                 mask |= AUTODOWNLOAD_TYPE_DOCUMENT;
             }
         }
@@ -637,12 +646,12 @@ public class DownloadController extends BaseController implements NotificationCe
             if (!roamingPreset.enabled) {
                 return false;
             }
-            preset = getCurrentRoamingPreset();
+            preset = conuseRoamingPreset();
         } else {
             if (!mobilePreset.enabled) {
                 return false;
             }
-            preset = getCurrentMobilePreset();
+            preset = conuseMobilePreset();
         }
         int mask = preset.mask[1];
         long maxSize = preset.sizes[typeToIndex(type)];
@@ -746,12 +755,12 @@ public class DownloadController extends BaseController implements NotificationCe
             if (!roamingPreset.enabled) {
                 return 0;
             }
-            preset = getCurrentRoamingPreset();
+            preset = conuseRoamingPreset();
         } else {
             if (!mobilePreset.enabled) {
                 return 0;
             }
-            preset = getCurrentMobilePreset();
+            preset = conuseMobilePreset();
         }
         int mask = preset.mask[index];
         long maxSize;
@@ -836,12 +845,12 @@ public class DownloadController extends BaseController implements NotificationCe
             if (!roamingPreset.enabled) {
                 return 0;
             }
-            preset = getCurrentRoamingPreset();
+            preset = conuseRoamingPreset();
         } else {
             if (!mobilePreset.enabled) {
                 return 0;
             }
-            preset = getCurrentMobilePreset();
+            preset = conuseMobilePreset();
         }
         final int mask = preset.mask[index];
         final long maxSize;
@@ -917,12 +926,12 @@ public class DownloadController extends BaseController implements NotificationCe
             if (!roamingPreset.enabled) {
                 return 0;
             }
-            preset = getCurrentRoamingPreset();
+            preset = conuseRoamingPreset();
         } else {
             if (!mobilePreset.enabled) {
                 return 0;
             }
-            preset = getCurrentMobilePreset();
+            preset = conuseMobilePreset();
         }
         int mask = preset.mask[index];
         long maxSize;
@@ -999,12 +1008,12 @@ public class DownloadController extends BaseController implements NotificationCe
             if (!roamingPreset.enabled) {
                 return 0;
             }
-            preset = getCurrentRoamingPreset();
+            preset = conuseRoamingPreset();
         } else {
             if (!mobilePreset.enabled) {
                 return 0;
             }
-            preset = getCurrentMobilePreset();
+            preset = conuseMobilePreset();
         }
         int mask = preset.mask[index];
         long maxSize;
@@ -1026,9 +1035,9 @@ public class DownloadController extends BaseController implements NotificationCe
         if (networkType == StatsController.TYPE_WIFI) {
             return wifiPreset.enabled && getCurrentWiFiPreset().preloadMusic;
         } else if (networkType == StatsController.TYPE_ROAMING) {
-            return roamingPreset.enabled && getCurrentRoamingPreset().preloadMusic;
+            return roamingPreset.enabled && conuseRoamingPreset().preloadMusic;
         } else {
-            return mobilePreset.enabled && getCurrentMobilePreset().preloadMusic;
+            return mobilePreset.enabled && conuseMobilePreset().preloadMusic;
         }
     }
 
@@ -1049,7 +1058,7 @@ public class DownloadController extends BaseController implements NotificationCe
             }
             int mask = 0;
             for (int a = 0; a < 4; a++) {
-                mask |= getCurrentRoamingPreset().mask[a];
+                mask |= conuseRoamingPreset().mask[a];
             }
             return mask;
         } else {
@@ -1058,7 +1067,7 @@ public class DownloadController extends BaseController implements NotificationCe
             }
             int mask = 0;
             for (int a = 0; a < 4; a++) {
-                mask |= getCurrentMobilePreset().mask[a];
+                mask |= conuseMobilePreset().mask[a];
             }
             return mask;
         }
@@ -1761,12 +1770,12 @@ public class DownloadController extends BaseController implements NotificationCe
             if (!roamingPreset.enabled) {
                 return false;
             }
-            preset = getCurrentRoamingPreset();
+            preset = conuseRoamingPreset();
         } else {
             if (!mobilePreset.enabled) {
                 return false;
             }
-            preset = getCurrentMobilePreset();
+            preset = conuseMobilePreset();
         }
         return preset.preloadStories;
     }

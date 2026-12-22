@@ -154,8 +154,14 @@ android {
         abi {
             enable conuseAbiSplits
             reset()
-            include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
-            universalApk true
+            def conuseOnlyAbis = project.findProperty("conuse.onlyAbis") // quick build for one phone, see TMessagesProj
+            if (conuseOnlyAbis) {
+                include(conuseOnlyAbis.split(',').collect { it.trim() } as String[])
+                universalApk false
+            } else {
+                include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+                universalApk true
+            }
         }
     }
 

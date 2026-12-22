@@ -132,6 +132,9 @@ public final class GeckoEngine implements BrowserEngine {
     // ---- quiet tabs and sleeping (update Phase 11) ----
 
     private GeckoSession.SessionState savedState;
+    /** Where the page's video was when it last paused, and where to go on after the tab was frozen. */
+    private double videoAt, resumeAt;
+    private String videoAtUrl;
     private boolean sleeping, quiet;
 
     @Override
@@ -166,9 +169,21 @@ public final class GeckoEngine implements BrowserEngine {
 
     @Override
     public void sleep() {
-        if (!canSleep()) {
-            return;
+        if (canSleep()) {
+            unload();
         }
+    }
+
+    @Override
+    public void freeze() {
+        if (!sleeping && !destroyed && !isPlayingSound() && url != null && url.startsWith("http")) {
+            unload();
+        }
+    }
+
+    /** Closes the page (its memory, timers and connections go away); {@link #wake()} brings it back. */
+    private void unload() {
+        resumeAt = videoAt > 5 && url.equals(videoAtUrl) ? videoAt : 0;
         sleeping = true;
         com.conuse.browser.media.MediaCenter.get().onSessionClosed(session);
         try {
@@ -277,6 +292,7 @@ public final class GeckoEngine implements BrowserEngine {
             return;
         }
         wake();
+        resumeAt = 0; // another page: nothing to go on with
         String host = UrlInput.host(url);
         if (!host.isEmpty()) {
             boolean siteDesktop = BrowserDb.get().siteFlag(options.profile, host, "desktop");
@@ -598,6 +614,17 @@ public final class GeckoEngine implements BrowserEngine {
             hasVideo = m.optBoolean("has");
             videoPlaying = m.optBoolean("playing");
             videoPortrait = m.optInt("h") > m.optInt("w");
+            if (!videoPlaying && m.optDouble("cur", 0) > 5) {
+                videoAt = m.optDouble("cur", 0);
+                videoAtUrl = url;
+            }
+            if (resumeAt > 0 && hasVideo && m.optInt("w") > 0) {
+                try {
+                    from.postMessage(new JSONObject().put("t", "vcmd").put("c", "seek").put("v", resumeAt));
+                } catch (Exception ignore) {
+                }
+                resumeAt = 0;
+            }
         }
         if (fresh) {
             sendVideoSettings(from);
@@ -660,7 +687,7 @@ public final class GeckoEngine implements BrowserEngine {
         try {
             p.postMessage(new JSONObject().put("t", "vset").put("speed", speed).put("loop", loop)
                     .put("audioOnly", audioOnly).put("stopAtEnd", stopAtEnd).put("background", BrowserStore.backgroundPlay())
-                    .put("hidden", pageHidden));
+                    .put("hidden", pageHidden).put("saver", com.conuse.battery.DataSaver.active()));
         } catch (Exception ignore) {
         }
     }

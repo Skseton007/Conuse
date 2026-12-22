@@ -7141,6 +7141,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @Override
     protected void onDestroy() {
+        com.conuse.ui.AppTabs.onTelegramDestroyed(this); // Conuse: let go of the closed screen
         GramWalletStorageAuth.onActivityDestroyed(this);
         PipCoordinator.getInstance().onActivityDestroy(this);
         isActive = false;

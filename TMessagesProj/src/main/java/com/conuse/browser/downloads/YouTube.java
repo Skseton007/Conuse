@@ -182,7 +182,7 @@ public final class YouTube {
      * stream already has sound}. Fresh addresses every time (they expire after some hours).
      */
     public static String[] miniPlayerStreams(String url) throws IOException {
-        Streams s = streams(url, "video:720:mp4");
+        Streams s = streams(url, com.conuse.battery.DataSaver.active() ? "video:480:mp4" : "video:720:mp4");
         return new String[]{s.videoUrl, s.audioUrl};
     }
 

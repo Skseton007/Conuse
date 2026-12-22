@@ -38,6 +38,9 @@ final class Tabs {
         String lastTitle = "";
         /** elapsedRealtime when the tab was last shown or busy (update Phase 11: idle sleeping). */
         long lastActive = android.os.SystemClock.elapsedRealtime();
+        /** Its sound was on at the last check, and when it went off (0 = never played). */
+        boolean wasPlaying;
+        long soundEnded;
 
         Tab(BrowserEngine engine) {
             this.engine = engine;

@@ -24,11 +24,16 @@ import org.telegram.messenger.AndroidUtilities;
  * unloaded and comes back (history, scroll position and form data where Gecko keeps them) when the
  * tab is opened. The visible/current tab, busy tabs and never-sleep sites never sleep.
  *
+ * With Conuse off the screen (2026-12-23, owner's rule) every tab that plays nothing is frozen after a minute,
+ * the current one too: {@link #freezeIdle()}. Paused media keeps its tab for {@link #PAUSED_KEEP_MS}, so the
+ * notification's play button still works after a phone call. Private tabs stay: closing them ends their logins.
+ *
  * Master switch off = the old behaviour: every tab stays active, nothing sleeps.
  */
 public final class QuietTabs {
 
     private static final long TICK_MS = 60_000;
+    private static final long PAUSED_KEEP_MS = 5 * 60_000;
 
     private static boolean browserVisible;
     private static boolean ticking;
@@ -42,7 +47,7 @@ public final class QuietTabs {
         for (Tabs.Tab t : Tabs.list) {
             t.engine.setPageHidden(!visible); // background play: the page can't pause its video now
         }
-        if (visible && lastCurrent != null) {
+        if (lastCurrent != null) { // also when hidden: its idle time starts now
             lastCurrent.lastActive = SystemClock.elapsedRealtime();
         }
         apply();
@@ -52,9 +57,45 @@ public final class QuietTabs {
     /** Media started or stopped in some tab: re-check which tabs may be quiet (battery, 2026-12-10). */
     public static void onMediaChanged() {
         AndroidUtilities.runOnUIThread(() -> {
+            long now = SystemClock.elapsedRealtime();
+            for (Tabs.Tab t : Tabs.list) {
+                boolean playing = t.engine.isPlayingSound();
+                if (t.wasPlaying && !playing) {
+                    t.soundEnded = now;
+                }
+                t.wasPlaying = playing;
+            }
             apply();
             startTicking();
+            com.conuse.battery.BackgroundClean.later();
         });
+    }
+
+    /**
+     * Conuse is off the screen: unloads every tab that plays nothing.
+     *
+     * @return milliseconds until a paused tab may be frozen too, 0 = nothing left to do
+     */
+    public static long freezeIdle() {
+        if (browserVisible || !BrowserStore.quietTabs()) {
+            return 0;
+        }
+        BrowserStore.dropYouTubeNeverSleepOnce();
+        long now = SystemClock.elapsedRealtime();
+        long again = 0;
+        for (Tabs.Tab t : Tabs.list) {
+            if (t.newTabPage || t.engine.isSleeping() || t.incognito() || excluded(t) || t.engine.isPlayingSound()) {
+                continue; // when a playing tab stops, onMediaChanged asks again
+            }
+            long left = t.soundEnded == 0 ? 0 : t.soundEnded + PAUSED_KEEP_MS - now;
+            if (left > 0) {
+                again = again == 0 ? left : Math.min(again, left);
+                continue;
+            }
+            t.lastTitle = t.title();
+            t.engine.freeze();
+        }
+        return again;
     }
 
     /** A tab became the current one. */
@@ -132,7 +173,7 @@ public final class QuietTabs {
             if (t.engine.isBusy()) {
                 return true;
             }
-            if (canSleep && t != cur && !t.newTabPage && !t.engine.isSleeping()) {
+            if (canSleep && (t != cur || !browserVisible) && !t.newTabPage && !t.engine.isSleeping()) {
                 return true;
             }
         }
@@ -146,8 +187,8 @@ public final class QuietTabs {
         boolean on = BrowserStore.quietTabs();
         long limit = BrowserStore.sleepAfterMinutes() * 60_000L;
         for (Tabs.Tab t : Tabs.list) {
-            if (t == cur || t.engine.isBusy() || excluded(t)) {
-                t.lastActive = now; // the current tab is never put to sleep
+            if (t == cur && browserVisible || t.engine.isBusy() || excluded(t)) {
+                t.lastActive = now; // the tab on screen is never put to sleep
                 continue;
             }
             if (on && limit > 0 && !t.newTabPage && !t.engine.isSleeping() && now - t.lastActive >= limit && t.engine.canSleep()) {

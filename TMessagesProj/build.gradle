@@ -270,6 +270,11 @@ android {
         }
 
         release {
+            // Conuse: only for a quick build for one phone, e.g. -Pconuse.onlyAbis=arm64-v8a (a public release has all four)
+            def conuseOnlyAbis = project.findProperty("conuse.onlyAbis")
+            if (conuseOnlyAbis) {
+                ndk { abiFilters.addAll(conuseOnlyAbis.split(',').collect { it.trim() }) }
+            }
             jniDebuggable false
             shrinkResources false
             multiDexEnabled true

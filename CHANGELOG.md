@@ -6,6 +6,18 @@ The GitHub release notes and the in-app **What's New** screen use the same text.
 
 ## [Unreleased]
 
+### Added
+- **Save mobile data** (Settings → Conuse → Battery): fewer automatic downloads, videos and GIFs play on tap, and YouTube
+  stays at 480p or less while you are on mobile data. Off by default; your own auto-download settings are not changed.
+
+### Fixed
+- Conuse no longer keeps the processor busy after you close it (an animation clock never stopped).
+- Memory of closed screens is given back one minute after you leave Conuse.
+
+### Changed
+- Browser tabs that play nothing are frozen one minute after you leave Conuse (five minutes after a paused video) and
+  open again where you were, videos included. Tabs with playing sound, private tabs and sites on your "never sleep" list stay.
+
 ## [1.0.0] - 2026-12-16
 
 First public release.

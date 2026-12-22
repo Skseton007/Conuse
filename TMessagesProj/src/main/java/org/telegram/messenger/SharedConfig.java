@@ -737,11 +737,11 @@ public class SharedConfig {
     }
 
     public static boolean isAutoplayVideo() {
-        return LiteMode.isEnabled(LiteMode.FLAG_AUTOPLAY_VIDEOS);
+        return LiteMode.isEnabled(LiteMode.FLAG_AUTOPLAY_VIDEOS) && !com.conuse.battery.DataSaver.active(); // Conuse: save mobile data
     }
 
     public static boolean isAutoplayGifs() {
-        return LiteMode.isEnabled(LiteMode.FLAG_AUTOPLAY_GIFS);
+        return LiteMode.isEnabled(LiteMode.FLAG_AUTOPLAY_GIFS) && !com.conuse.battery.DataSaver.active(); // Conuse: save mobile data
     }
 
     public static boolean isPassportConfigLoaded() {

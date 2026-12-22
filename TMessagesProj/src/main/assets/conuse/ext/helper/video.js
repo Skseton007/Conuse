@@ -2,16 +2,16 @@
  * Conuse browser helper - video tools (every frame). Licensed under GNU GPL v. 2 or later (see LICENSE).
  *
  * Connects to the app only in frames that really have a video. Messages:
- *   frame -> app : video {has,playing,w,h,top}, vended
+ *   frame -> app : video {has,playing,w,h,cur,top}, vended
  *   frame -> app : vinfo {qualities:[{id,label}], quality, captions:[{id,label}], caption}
- *   app -> frame : vset {speed,loop,audioOnly,stopAtEnd,background,hidden}, vpopup {on},
- *                  vcmd {c: play|pause|toggle|back|fwd|info|quality|caption, v}
+ *   app -> frame : vset {speed,loop,audioOnly,stopAtEnd,background,hidden,saver}, vpopup {on},
+ *                  vcmd {c: play|pause|toggle|back|fwd|info|quality|caption|seek, v}
  */
 (function () {
   'use strict';
   var port = null;
   var current = null;
-  var state = { speed: 1, loop: false, audioOnly: false, stopAtEnd: false, background: false, hidden: false };
+  var state = { speed: 1, loop: false, audioOnly: false, stopAtEnd: false, background: false, hidden: false, saver: false };
   var popup = null;
   var spoofed = false;
 
@@ -37,7 +37,7 @@
   function report() {
     var v = current;
     if (!v) return;
-    send({ t: 'video', has: v.isConnected, playing: !v.paused && !v.ended, w: v.videoWidth, h: v.videoHeight, top: window === window.top });
+    send({ t: 'video', has: v.isConnected, playing: !v.paused && !v.ended, w: v.videoWidth, h: v.videoHeight, cur: v.currentTime || 0, top: window === window.top });
   }
 
   function apply() {
@@ -49,6 +49,21 @@
     if (state.loop) { v.loop = true; v.setAttribute('data-conuse-loop', '1'); }
     else if (v.hasAttribute('data-conuse-loop')) { v.loop = false; v.removeAttribute('data-conuse-loop'); }
     audioOnly(v);
+    capQuality();
+  }
+
+  // "Save mobile data": YouTube picks its own quality up to 480p; a quality picked by hand always wins
+  var capped = false, cappedFor = '', picked = false;
+  function capQuality() {
+    if (state.audioOnly || aoHeld || picked || (!state.saver && !capped)) return;
+    if (state.saver && capped && cappedFor === location.href) return; // once per video
+    var p = ytPlayer();
+    if (!p || !p.setPlaybackQualityRange) return;
+    try {
+      if (state.saver) p.setPlaybackQualityRange('tiny', 'large'); else p.setPlaybackQualityRange('auto', 'auto');
+      capped = state.saver;
+      cappedFor = location.href;
+    } catch (e) { }
   }
 
   // audio only: black out the picture and ask players that allow it (YouTube) for the smallest stream
@@ -109,6 +124,7 @@
       else if (c === 'userpause') ourPause();
       else if (c === 'back') v.currentTime = Math.max(0, v.currentTime - 10);
       else if (c === 'fwd') v.currentTime = v.currentTime + 10;
+      else if (c === 'seek') seekTo(v, m && m.v);
       else if (c === 'toggle') { if (v.paused) v.play(); else { ourPause(); v.pause(); } }
       else if (c === 'info') sendInfo(v);
       else if (c === 'quality') setQuality(m && m.v);
@@ -211,6 +227,15 @@
     if (e.target === current && state.hidden) send({ t: 'vlog', m: 'video error while hidden' });
   }, true);
 
+  // a frozen tab was opened again: go on where the video was (unless the site already did)
+  function seekTo(v, t) {
+    if (!(t > 0)) return;
+    var go = function () {
+      if (Math.abs(v.currentTime - t) > 3 && (!v.duration || t < v.duration - 3)) v.currentTime = t;
+    };
+    if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+  }
+
   // ---- quality and captions ----
   var QLABEL = { highres: '4320p', hd2880: '2880p', hd2160: '2160p (4K)', hd1440: '1440p', hd1080: '1080p',
     hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p', auto: 'Auto' };
@@ -264,6 +289,7 @@
   function setQuality(q) {
     var p = ytPlayer();
     if (!p || !q) return;
+    picked = q !== 'auto';
     try { p.setPlaybackQualityRange(q, q); } catch (e) { }
     try { p.setPlaybackQuality(q); } catch (e) { }
   }

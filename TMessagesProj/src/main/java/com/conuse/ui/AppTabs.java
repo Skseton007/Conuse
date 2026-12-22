@@ -191,6 +191,14 @@ public final class AppTabs {
 
     private static TelegramStrip telegram;
 
+    /** The Telegram screen was closed: without this the strip kept the whole closed screen in memory. */
+    public static void onTelegramDestroyed(LaunchActivity a) {
+        if (telegram != null && telegram.activity == a) {
+            org.telegram.messenger.NotificationCenter.getGlobalInstance().removeObserver(telegram, org.telegram.messenger.NotificationCenter.didSetNewTheme);
+            telegram = null;
+        }
+    }
+
     /**
      * The strip on Telegram's side. Top: it covers the status bar area and the content moves down by
      * the strip height. Bottom: the strip is the lowest row, just above the system navigation bar;

@@ -185,6 +185,10 @@ public interface BrowserEngine {
     default void sleep() {
     }
 
+    /** Unloads the page although a silent video may still count as playing (Conuse is off the screen). */
+    default void freeze() {
+    }
+
     default boolean isSleeping() {
         return false;
     }

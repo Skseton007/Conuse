@@ -86,16 +86,19 @@ public final class Choreographer60FpsContent implements Choreographer.FrameCallb
     public void postInvalidateDrawable(Drawable drawable) {
         checkMainThread();
         mDrawablesToInvalidate.add(drawable);
+        schedule();
     }
 
     public void postInvalidateDrawable30fps(Drawable drawable) {
         checkMainThread();
         mDrawablesToInvalidate30fps.add(drawable);
+        schedule();
     }
 
     public void postInvalidateView(View view) {
         checkMainThread();
         mViewsToInvalidate.add(view);
+        schedule();
     }
 
     /**
@@ -124,6 +127,7 @@ public final class Choreographer60FpsContent implements Choreographer.FrameCallb
             group.runnableCallbacksOnce = new ReferenceList<>();
         }
         group.runnableCallbacksOnce.add(callback);
+        schedule();
     }
 
 
@@ -141,6 +145,7 @@ public final class Choreographer60FpsContent implements Choreographer.FrameCallb
         fps = Math.max(1, Math.min(fps, TARGET_FPS));
         removeFrameCallback(callback); // remove from any existing group first
         getOrCreateGroup(fps).runnableCallbacks.add(callback);
+        schedule();
     }
 
     /**
@@ -158,6 +163,7 @@ public final class Choreographer60FpsContent implements Choreographer.FrameCallb
         fps = Math.max(1, Math.min(fps, TARGET_FPS));
         removeFrameCallback(callback); // remove from any existing group first
         getOrCreateGroup(fps).callbacks.add(callback);
+        schedule();
     }
 
     /**
@@ -210,11 +216,58 @@ public final class Choreographer60FpsContent implements Choreographer.FrameCallb
     // ── Private implementation ────────────────────────────────────────────────
 
     private Choreographer60FpsContent() {
-        mChoreographer.postFrameCallback(this);
+    }
+
+    // Conuse battery (2026-12-23): upstream asked for the next display frame forever once anything had
+    // animated. Official Telegram is frozen in the background; Conuse is kept alive for messages, so the
+    // main thread woke 120 times a second all day (measured: 15 % of a core with no screen open).
+    // Now a frame is requested only while something is waiting for one.
+    private boolean mFrameScheduled;
+
+    /**
+     * Frames without work before the loop stops. A view that asks again from its draw() does so after
+     * doFrame() of the same frame, so stopping at once would restart the 60 fps clock for every frame.
+     */
+    private static final int IDLE_FRAMES_BEFORE_STOP = 60;
+    private int mIdleFrames;
+
+    /** Something new is waiting: keep the loop running (or start it). */
+    private void schedule() {
+        mIdleFrames = 0;
+        postNextFrame();
+    }
+
+    /** Conuse: a screen is shown again; animations that waited while the app was hidden go on. */
+    public void onAppVisible() {
+        if (hasWork()) {
+            schedule();
+        }
+    }
+
+    private void postNextFrame() {
+        if (!mFrameScheduled) {
+            mFrameScheduled = true;
+            mChoreographer.postFrameCallback(this);
+        }
+    }
+
+    private boolean hasWork() {
+        if (!mViewsToInvalidate.isEmpty() || !mDrawablesToInvalidate.isEmpty() || !mDrawablesToInvalidate30fps.isEmpty()) {
+            return true;
+        }
+        for (int i = 0; i < mGroups.size(); i++) {
+            CallbackGroup group = mGroups.valueAt(i);
+            if (!group.callbacks.isEmpty() || !group.runnableCallbacks.isEmpty()
+                    || group.runnableCallbacksOnce != null && !group.runnableCallbacksOnce.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
     public void doFrame(long frameTimeNanos) {
+        mFrameScheduled = false;
         if (mLastVsyncNs == 0) {
             mLastVsyncNs = frameTimeNanos;
         } else {
@@ -227,7 +280,17 @@ public final class Choreographer60FpsContent implements Choreographer.FrameCallb
             }
         }
 
-        mChoreographer.postFrameCallback(this);
+        if (com.conuse.battery.BackgroundClean.isHidden()) {
+            mLastVsyncNs = 0; // nothing to see: wait for onAppVisible() (or for new work, one frame each)
+            mAccumulatedNs = 0;
+        } else if (hasWork()) {
+            schedule();
+        } else if (++mIdleFrames < IDLE_FRAMES_BEFORE_STOP) {
+            postNextFrame();
+        } else {
+            mLastVsyncNs = 0; // idle: the pause must not count as one long frame when it starts again
+            mAccumulatedNs = 0;
+        }
     }
 
     private void dispatchFrame(long frameTimeNanos) {

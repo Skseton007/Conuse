@@ -156,6 +156,8 @@ public final class GeckoHost {
         // reloaded the whole page. Off = page processes keep the app's priority; quiet tabs still
         // stop timers and painting, and long-idle tabs still sleep (our own QuietTabs).
         GeckoPreferenceController.setGeckoPref("dom.ipc.processPriorityManager.enabled", false, GeckoPreferenceController.PREF_BRANCH_USER);
+        // no page left = no page process kept waiting in memory (tabs are frozen in the background)
+        GeckoPreferenceController.setGeckoPref("dom.ipc.keepProcessesAlive.web", 0, GeckoPreferenceController.PREF_BRANCH_USER);
         if (!BrowserStore.siteIsolation()) {
             // each web content process costs 150-300 MB: two shared ones are enough on a phone
             GeckoPreferenceController.setGeckoPref("dom.ipc.processCount", 2, GeckoPreferenceController.PREF_BRANCH_USER);

@@ -425,6 +425,18 @@ public final class BrowserStore {
         prefs(PREFS).edit().putStringSet("never_sleep", new java.util.HashSet<>(set)).apply();
     }
 
+    /**
+     * Once (2026-12-23, owner's rule "a tab that plays nothing is frozen"): YouTube leaves the never-sleep list,
+     * where it was put so that playing videos survive. Playing tabs are safe without it now.
+     */
+    public static void dropYouTubeNeverSleepOnce() {
+        android.content.SharedPreferences p = prefs(PREFS);
+        if (p.getBoolean("freeze_v1", false)) return;
+        java.util.Set<String> set = neverSleepSites();
+        set.removeIf(h -> h.equals("youtube.com") || h.endsWith(".youtube.com"));
+        p.edit().putStringSet("never_sleep", new java.util.HashSet<>(set)).putBoolean("freeze_v1", true).apply();
+    }
+
     /** Whether {@code host} (or a parent domain of it) is on the never-sleep list. */
     public static boolean neverSleeps(String host) {
         host = normalHost(host);
