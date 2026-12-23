@@ -514,6 +514,9 @@ public class AnimatedEmojiSpan extends ReplacementSpan {
             if (view == null) {
                 return;
             }
+            if (com.conuse.battery.ListRest.holdRow(view, drawable)) { // Conuse: battery, nobody touches the list
+                return;
+            }
 
             if (invalidateInParent && view.getParent() != null) {
                 ((View) view.getParent()).invalidate();

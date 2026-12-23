@@ -19,6 +19,10 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.view.View;
 
+import com.conuse.battery.ListRest;
+
+import org.telegram.messenger.utils.Choreographer60FpsContent;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -28,7 +32,8 @@ import androidx.annotation.Nullable;
  *
  * Battery: it redraws about 15 times a second and only while it is actually drawn. The next frame is
  * asked for from draw() itself, so when the screen is hidden (another app, a chat on top, screen off)
- * nothing is drawn and the loop stops by itself. With Android's "Remove animations" it stays still.
+ * nothing is drawn and the loop stops by itself. It also rests while nobody touches Conuse (ListRest).
+ * With Android's "Remove animations" it stays still.
  */
 public final class SoftGlow {
 
@@ -41,7 +46,8 @@ public final class SoftGlow {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Matrix matrix = new Matrix();
-    private final long start = SystemClock.uptimeMillis();
+    private long start = SystemClock.uptimeMillis();
+    private boolean rested;
     private int color;
 
     public SoftGlow(int color) {
@@ -68,6 +74,10 @@ public final class SoftGlow {
         if (!animationsOn()) {
             return 0.5f;
         }
+        if (rested) { // go on from the faintest point, no jump
+            rested = false;
+            start = SystemClock.uptimeMillis();
+        }
         float phase = ((SystemClock.uptimeMillis() - start) % PERIOD_MS) / (float) PERIOD_MS;
         return 0.5f - 0.5f * (float) Math.cos(phase * 2 * Math.PI);
     }
@@ -88,9 +98,20 @@ public final class SoftGlow {
 
     /** Asks the view for the next frame (call at the end of its draw). */
     public void nextFrame(View view) {
-        if (animationsOn()) {
+        if (!animationsOn()) {
+            return;
+        }
+        if (canRest()) {
+            ListRest.waitForTouch(view);
+        } else {
             view.postInvalidateDelayed(FRAME_MS);
         }
+    }
+
+    /** Nobody touches the screen: the breath ends at its faintest point and goes on with the next touch. */
+    private boolean canRest() {
+        rested = level() < 0.05f && ListRest.resting();
+        return rested;
     }
 
     /** An icon with the glow behind it (top bar button). */
@@ -114,8 +135,17 @@ public final class SoftGlow {
             glow.draw(canvas, b.exactCenterX(), b.exactCenterY(), Math.min(b.width(), b.height()) / 2f, 0.55f);
             icon.setBounds(b);
             icon.draw(canvas);
-            if (animationsOn()) {
-                unscheduleSelf(tick);
+            if (!animationsOn()) {
+                return;
+            }
+            Choreographer60FpsContent frames = Choreographer60FpsContent.getInstance();
+            unscheduleSelf(tick);
+            frames.removeFrameCallbackOnce(tick);
+            if (glow.canRest()) {
+                ListRest.waitForTouch(this);
+            } else if (frames.isAnimating()) {
+                frames.addFrameCallbackOnce(tick, 15); // in a frame that is drawn anyway (emoji), not an extra one
+            } else {
                 scheduleSelf(tick, SystemClock.uptimeMillis() + FRAME_MS);
             }
         }

@@ -12,6 +12,8 @@ The GitHub release notes and the in-app **What's New** screen use the same text.
 
 ### Fixed
 - Conuse no longer keeps the processor busy after you close it (an animation clock never stopped).
+- The chat list no longer keeps the processor busy when it is only lying open: animated emoji in the rows and the glow of
+  the shop button rest after 20 seconds without a touch and go on with the next touch.
 - Closed screens no longer stay in memory (one listener was never removed), and picture caches are emptied one minute
   after you leave Conuse.
 

@@ -6933,6 +6933,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     public void onUserInteraction() {
         super.onUserInteraction();
+        com.conuse.battery.ListRest.wake(); // Conuse
         voipLaunchedInBackground = false;
     }
 

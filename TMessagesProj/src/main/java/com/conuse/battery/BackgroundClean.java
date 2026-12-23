@@ -123,6 +123,7 @@ public final class BackgroundClean implements Application.ActivityLifecycleCallb
 
     @Override
     public void onActivityResumed(Activity activity) {
+        ListRest.wake();
     }
 
     @Override

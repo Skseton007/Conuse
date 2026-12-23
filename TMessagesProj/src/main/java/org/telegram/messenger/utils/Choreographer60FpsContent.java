@@ -244,6 +244,11 @@ public final class Choreographer60FpsContent implements Choreographer.FrameCallb
         }
     }
 
+    /** Conuse: something moves already; whoever needs a slow tick can share its frames. */
+    public boolean isAnimating() {
+        return hasWork();
+    }
+
     private void postNextFrame() {
         if (!mFrameScheduled) {
             mFrameScheduled = true;
