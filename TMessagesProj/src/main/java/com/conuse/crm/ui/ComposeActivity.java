@@ -142,6 +142,8 @@ public class ComposeActivity extends BaseFragment {
         preview.setText(t.trim().isEmpty() ? "" : "Preview: " + NameFill.fill(t, sampleFirst, sampleFull, CrmPrefs.greeting()));
     }
 
+    private final java.util.Set<String> takenOut = new java.util.HashSet<>();
+
     private void load() {
         Crm.IO.execute(() -> {
             List<long[]> out = new ArrayList<>();
@@ -168,6 +170,13 @@ public class ComposeActivity extends BaseFragment {
             }
             CrmDb.Person sample = out.isEmpty() ? null : db.person((int) out.get(0)[0], out.get(0)[1]);
             AndroidUtilities.runOnUIThread(() -> {
+                // whoever the owner took out by hand stays out, whatever is switched afterwards
+                for (java.util.Iterator<long[]> it = out.iterator(); it.hasNext(); ) {
+                    long[] k = it.next();
+                    if (takenOut.contains(k[0] + ":" + k[1])) {
+                        it.remove();
+                    }
+                }
                 synchronized (people) {
                     people.clear();
                     people.addAll(out);
@@ -188,6 +197,7 @@ public class ComposeActivity extends BaseFragment {
             copy = new ArrayList<>(people);
         }
         presentFragment(new RecipientsActivity(copy, removed -> {
+            takenOut.addAll(removed);
             synchronized (people) {
                 for (java.util.Iterator<long[]> it = people.iterator(); it.hasNext(); ) {
                     long[] k = it.next();

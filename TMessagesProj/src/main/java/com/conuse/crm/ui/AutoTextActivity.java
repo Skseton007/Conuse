@@ -94,7 +94,7 @@ public class AutoTextActivity extends BaseFragment {
         col.setPadding(0, 0, 0, dp(40));
         sv.addView(col);
 
-        col.addView(CrmStyle.groupHeader(c, welcome() ? "Sent to a person's very first message" : "Sent in your busy hours, once per person"));
+        col.addView(CrmStyle.groupHeader(c, welcome() ? "Sent to a first message, and again after 7 days of silence" : "Sent in your busy hours, once per person"));
         LinearLayout box = CrmStyle.group(c, col);
         edit = new EditTextCaption(c, null) {
             @Override

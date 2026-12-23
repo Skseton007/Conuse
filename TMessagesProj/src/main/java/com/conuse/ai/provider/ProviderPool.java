@@ -81,6 +81,10 @@ public final class ProviderPool {
             } catch (ProviderClient.ProviderException e) {
                 AiKeys.setState(id, e.state, e.getMessage(), 0);
                 out.errors.add(key.displayName() + ": " + e.getMessage());
+            } catch (RuntimeException e) { // an answer nobody expected: this key failed, the chat must not hang
+                org.telegram.messenger.FileLog.e(e);
+                AiKeys.setState(id, AiKey.State.ERROR, "Unexpected answer", 0);
+                out.errors.add(key.displayName() + ": unexpected answer");
             }
         }
         rotator.onAllFailed(rk);

@@ -58,6 +58,8 @@ public final class CrmSender {
     private static final long CONFIRM_TIMEOUT_MS = 45_000;
 
     private static final ConcurrentHashMap<String, Long> crmWindow = new ConcurrentHashMap<>();
+    /** Text of the last automatic message per chat: it is not an answer by the owner. */
+    private static final ConcurrentHashMap<String, String> autoText = new ConcurrentHashMap<>();
     private static final Random random = new Random();
 
     /** The send in progress (UI thread only). */
@@ -90,6 +92,12 @@ public final class CrmSender {
 
     private static void markCrmSend(int account, long dialogId) {
         crmWindow.put(account + ":" + dialogId, SystemClock.elapsedRealtime() + CRM_WINDOW_MS);
+    }
+
+    /** Whether this outgoing message is one Conuse sent by itself (welcome, busy reply, reminder, bulk). */
+    static boolean isAutoSend(int account, long dialogId, String text) {
+        String t = autoText.get(account + ":" + dialogId);
+        return t != null && isCrmSend(account, dialogId) && t.trim().equals(text == null ? "" : text.trim());
     }
 
     /** Test builds only: writes the sender's steps to logcat (tag ConuseCrm); no names or texts. */
@@ -144,6 +152,7 @@ public final class CrmSender {
                 com.conuse.ai.TelegramBridge.markExternalSend(account, uid); // the AI must not think the owner took over
             } catch (Throwable ignore) {
             }
+            autoText.put(account + ":" + uid, text);
             RichTg.send(account, uid, doc);
         }
         Crm.IO.execute(() -> {
@@ -160,8 +169,46 @@ public final class CrmSender {
         });
     }
 
+    /** UI thread, from {@link Welcome}: hands the text to Telegram; Welcome itself waits for the confirmation. */
+    static void sendAutoNow(int account, long uid, com.conuse.crm.core.RichText.Doc doc) {
+        markCrmSend(account, uid);
+        try {
+            com.conuse.ai.TelegramBridge.markExternalSend(account, uid);
+        } catch (Throwable ignore) {
+        }
+        autoText.put(account + ":" + uid, doc.text);
+        RichTg.send(account, uid, doc);
+    }
+
+    /** Errors that no later try can mend. */
+    static boolean isPersonGone(String error) {
+        return error != null && (error.equals("USER_IS_BLOCKED") || error.equals("INPUT_USER_DEACTIVATED")
+                || error.startsWith("PRIVACY") || error.startsWith("ALLOW_PAYMENT_REQUIRED") || error.equals("PEER_ID_INVALID")
+                || error.equals("YOU_BLOCKED_USER"));
+    }
+
+    static String explain(String error) {
+        if (error == null) {
+            return "";
+        }
+        if (error.equals("USER_IS_BLOCKED")) {
+            return "they blocked you";
+        }
+        if (error.equals("YOU_BLOCKED_USER")) {
+            return "you blocked them in Telegram";
+        }
+        if (error.equals("INPUT_USER_DEACTIVATED")) {
+            return "their account is deleted";
+        }
+        if (error.startsWith("PRIVACY") || error.startsWith("ALLOW_PAYMENT_REQUIRED")) {
+            return "their privacy settings don't allow it";
+        }
+        return error;
+    }
+
     /** Owner pressed a quick reply / sent from the CRM by hand. */
     public static void sendNow(int account, long uid, String text) {
+        autoText.remove(account + ":" + uid); // an answer by the owner
         sendText(account, uid, text);
     }
 
@@ -298,13 +345,19 @@ public final class CrmSender {
                 long now = System.currentTimeMillis();
                 resumeIfWaitOver(now);
                 long t = nextTime(findNext(), now);
-                setAlarm(t);
+                setAlarm(withWelcome(t));
                 CrmPrefs.put("next_send", t);
                 log("next alarm in " + (t < 0 ? "none" : ((t - now) / 1000) + " s"));
             } catch (Throwable e) {
                 FileLog.e(e);
             }
         });
+    }
+
+    /** The one alarm also wakes the phone for a welcome message that has to be tried again. On {@link Crm#IO}. */
+    private static long withWelcome(long t) {
+        long w = Welcome.nextAt();
+        return w < 0 ? t : t < 0 ? w : Math.min(t, w);
     }
 
     private static void setAlarm(long at) {
@@ -342,12 +395,15 @@ public final class CrmSender {
             PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "conuse:crm-send");
             wl.acquire(70_000);
             Runnable finish = () -> {
-                try {
-                    if (wl.isHeld()) {
-                        wl.release();
+                // the phone may sleep only after the queued work (the next alarm) is done
+                Crm.IO.execute(() -> Crm.IO.execute(() -> {
+                    try {
+                        if (wl.isHeld()) {
+                            wl.release();
+                        }
+                    } catch (Throwable ignore) {
                     }
-                } catch (Throwable ignore) {
-                }
+                }));
                 try {
                     result.finish();
                 } catch (Throwable ignore) {
@@ -371,6 +427,7 @@ public final class CrmSender {
         Crm.IO.execute(() -> {
             long now = System.currentTimeMillis();
             log("alarm");
+            Welcome.flush();
             Next n = null;
             long t = -1;
             try {
@@ -381,13 +438,19 @@ public final class CrmSender {
                 FileLog.e(e);
             }
             if (n == null || t < 0 || t > now + 5_000) {
-                setAlarm(t);
+                setAlarm(withWelcome(t));
                 CrmPrefs.put("next_send", t);
                 log("nothing due now; next alarm in " + (t < 0 ? "none" : ((t - now) / 1000) + " s"));
                 AndroidUtilities.runOnUIThread(finish);
                 return;
             }
-            prepareAndSend(n, finish);
+            try {
+                prepareAndSend(n, finish);
+            } catch (Throwable e) { // whatever happens, the next alarm must be set
+                FileLog.e(e);
+                setAlarm(now + 10 * 60_000L);
+                AndroidUtilities.runOnUIThread(finish);
+            }
         });
     }
 
@@ -682,6 +745,7 @@ public final class CrmSender {
         };
         NotificationCenter.getInstance(n.account).addObserver(pd.observer, NotificationCenter.messageReceivedByServer);
         AndroidUtilities.runOnUIThread(() -> complete(pd, "unconfirmed"), CONFIRM_TIMEOUT_MS);
+        autoText.put(n.account + ":" + n.uid, text);
         sendText(n.account, n.uid, text);
     }
 
@@ -699,9 +763,7 @@ public final class CrmSender {
         }
         log("send done uid=" + pd.uid + " " + (error == null ? "sent" : error));
         boolean hardStop = error != null && (error.startsWith("FLOOD_WAIT") || error.equals("PEER_FLOOD") || error.startsWith("SLOWMODE"));
-        boolean personGone = error != null && (error.equals("USER_IS_BLOCKED") || error.equals("INPUT_USER_DEACTIVATED")
-                || error.startsWith("PRIVACY") || error.startsWith("ALLOW_PAYMENT_REQUIRED") || error.equals("PEER_ID_INVALID")
-                || error.equals("YOU_BLOCKED_USER"));
+        boolean personGone = isPersonGone(error);
         long now = System.currentTimeMillis();
         Crm.IO.execute(() -> {
             CrmDb db = CrmDb.get();
@@ -795,19 +857,23 @@ public final class CrmSender {
     public static void resume() {
         CrmPrefs.setPaused("");
         reschedule();
+        Welcome.retryNow();
     }
 
     /** Hook in AlertsCreator.processError: every Telegram error passes here; ours are the sends in progress. */
     public static void onSendError(int account, TLRPC.TL_error error, TLObject request) {
         try {
-            Pending pd = pending;
-            if (pd == null || pd.finished || pd.account != account || error == null || error.text == null) {
-                return;
-            }
             long peer = 0;
             if (request instanceof TLRPC.TL_messages_sendMessage) {
                 TLRPC.InputPeer ip = ((TLRPC.TL_messages_sendMessage) request).peer;
                 peer = ip == null ? 0 : ip.user_id;
+            }
+            if (peer != 0 && error != null && error.text != null) {
+                Welcome.onSendError(account, error.text, peer);
+            }
+            Pending pd = pending;
+            if (pd == null || pd.finished || pd.account != account || error == null || error.text == null) {
+                return;
             }
             if (peer == pd.uid) {
                 AndroidUtilities.runOnUIThread(() -> complete(pd, error.text));

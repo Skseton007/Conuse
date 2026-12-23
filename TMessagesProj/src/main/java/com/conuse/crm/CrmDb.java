@@ -60,6 +60,20 @@ public final class CrmDb extends SQLiteOpenHelper {
 
     private static CrmDb instance;
 
+    /** Everything stored for one slot gets another slot number. */
+    void moveAccount(int from, int to) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            for (String table : new String[]{"person", "ptag", "pfield", "purchase", "outbox", "promise", "welcome"}) {
+                db.execSQL("UPDATE OR REPLACE " + table + " SET acc=" + to + " WHERE acc=" + from);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     public static synchronized CrmDb get() {
         if (instance == null) {
             instance = new CrmDb(ApplicationLoader.applicationContext);
@@ -76,7 +90,7 @@ public final class CrmDb extends SQLiteOpenHelper {
     }
 
     private CrmDb(Context context) {
-        super(context, FILE, null, 2); // 2: per-person retry (retry_n, retry_at), outbox tries
+        super(context, FILE, null, 3); // 2: per-person retry (retry_n, retry_at), outbox tries; 3: welcome queue
         setWriteAheadLoggingEnabled(true);
     }
 
@@ -111,10 +125,19 @@ public final class CrmDb extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE promise (id INTEGER PRIMARY KEY AUTOINCREMENT, acc INTEGER, uid INTEGER, text TEXT, day INTEGER, mine INTEGER, done INTEGER DEFAULT 0, ts INTEGER)");
         db.execSQL("CREATE INDEX promise_day ON promise (day)");
         db.execSQL("CREATE TABLE card (day INTEGER PRIMARY KEY, json TEXT)");
+        createWelcome(db);
         insertTag(db, TAG_NEW, "New", 0xFF34C759);
         insertTag(db, TAG_INTERESTED, "Interested", 0xFF007AFF);
         insertTag(db, TAG_PURCHASED, "Purchased", 0xFFAF52DE);
         insertTag(db, TAG_OLD, "Old customer", 0xFFFF9500);
+    }
+
+    /** One row per person: their latest visit and what became of the welcome message ({@link Welcome}). */
+    private static void createWelcome(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS welcome (acc INTEGER NOT NULL, uid INTEGER NOT NULL, trig_ts INTEGER DEFAULT 0, seen_id INTEGER DEFAULT 0,"
+                + " seen_ts INTEGER DEFAULT 0, state INTEGER DEFAULT 0, tries INTEGER DEFAULT 0, next_at INTEGER DEFAULT 0, why TEXT,"
+                + " done_ts INTEGER DEFAULT 0, PRIMARY KEY (acc, uid))");
+        db.execSQL("CREATE INDEX IF NOT EXISTS welcome_open ON welcome (state, next_at)");
     }
 
     private static void insertTag(SQLiteDatabase db, long id, String name, int color) {
@@ -132,6 +155,9 @@ public final class CrmDb extends SQLiteOpenHelper {
             db.execSQL("ALTER TABLE person ADD COLUMN retry_n INTEGER DEFAULT 0");
             db.execSQL("ALTER TABLE person ADD COLUMN retry_at INTEGER DEFAULT 0");
             db.execSQL("ALTER TABLE outbox ADD COLUMN tries INTEGER DEFAULT 0");
+        }
+        if (oldVersion < 3) {
+            createWelcome(db);
         }
     }
 

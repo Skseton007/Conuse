@@ -45,11 +45,25 @@ public final class Signals {
             "पेमेंट", "भुगतान", "पैसे भेज", "पेमेंट कर", "পেমেন্ট", "টাকা পাঠা", "বিকাশ", "নগদ"};
     private static final String[] REFUSAL_WORDS = {
             "don't message", "dont message", "do not message", "stop messaging", "stop message", "dont text",
-            "don't text", "not interested", "don't want", "dont want", "no thanks", "no thank you", "unsubscribe",
+            "don't text", "unsubscribe",
             "leave me alone", "don't disturb", "dont disturb", "block you", "mat bhejo", "message mat", "msg mat",
-            "nahi chahiye", "nahin chahiye", "interested nahi", "pareshan mat", "lagbe na", "message diben na",
-            "msg diben na", "मत भेजो", "मैसेज मत", "नहीं चाहिए", "परेशान मत", "লাগবে না",
-            "মেসেজ দিবেন না", "মেসেজ দেবেন না", "বিরক্ত করবেন না", "আগ্রহী নই"};
+            "pareshan mat", "message diben na",
+            "msg diben na", "मत भेजो", "मैसेज मत", "परेशान मत",
+            "মেসেজ দিবেন না", "মেসেজ দেবেন না", "বিরক্ত করবেন না"};
+    /** "I don't want it": a no only when the same message does not ask for something else. */
+    private static final String[] NO_WORDS = {
+            "not interested", "don't want", "dont want", "do not want", "no thanks", "no thank you",
+            "nahi chahiye", "nahin chahiye", "nhi chahiye", "interested nahi", "lagbe na", "नहीं चाहिए", "লাগবে না", "আগ্রহী নই"};
+    /** Things somebody can turn down and still buy the course. */
+    private static final String[] SIDE_THINGS = {
+            "demo", "discount", "emi", "certificate", "recording", "recorded", "sample", "trial", "offer", "call", "book", "notes", "hindi", "english",
+            "डेमो", "ডেমো"};
+    private static final String[] WANT_WORDS = {
+            "chahiye", "chaiye", "want", "need", "interested", "send", "bhejo", "bhej do", "de do", "dedo", "lunga", "lungi", "lena hai", "join", "buy",
+            "price", "fees", "kitna", "payment", "pay", "course", "lagbe", "चाहिए", "भेजो", "लेना है", "লাগবে", "চাই"};
+    private static final Pattern CLAUSE = Pattern.compile("[,.;!?\\n।]+|\\b(?:but|par|lekin|magar|balki|only|sirf|bas|instead)\\b|लेकिन|सिर्फ|কিন্তু|শুধু");
+    private static final Pattern NOT_A_NO = Pattern.compile("(?:don't|dont|do not) want (?:to )?(?:miss|lose|loose|wait|be late|delay|waste|skip|any delay)");
+    private static final Pattern RUPEES = Pattern.compile("₹|(?<![\\p{L}\\p{N}])rs\\.?\\s*\\d|\\d\\s*rs(?![\\p{L}])");
     private static final String[] COMPLAINT_WORDS = {
             "fraud", "scam", "cheat", "cheated", "cheater", "refund", "worst", "waste of money", "useless",
             "not working", "complaint", "disappointed", "money back", "angry", "pathetic", "rubbish", "liar",
@@ -124,6 +138,23 @@ public final class Signals {
         return false;
     }
 
+    /** "Demo nahi chahiye, full course chahiye" and "I don't want to miss this course" are no refusals. */
+    private static boolean saysNo(String lower) {
+        if (!any(lower, NO_WORDS)) {
+            return false;
+        }
+        String rest = NOT_A_NO.matcher(lower).replaceAll(" ");
+        boolean no = false;
+        for (String clause : CLAUSE.split(rest)) {
+            if (any(clause, NO_WORDS)) {
+                no |= !any(clause, SIDE_THINGS);
+            } else if (any(clause, WANT_WORDS)) {
+                return false; // asks for something in the same message
+            }
+        }
+        return no;
+    }
+
     /** {@code fromMe} = the owner wrote it (promises only; refusals/complaints only count from the customer). */
     public static Result scan(String text, boolean fromMe) {
         Result r = new Result();
@@ -132,13 +163,13 @@ public final class Signals {
         }
         String lower = text.toLowerCase(Locale.ROOT).replace('’', '\'');
         if (!fromMe) {
-            if (any(lower, PRICE_WORDS) || lower.contains("?") && (lower.contains("₹") || lower.contains("rs"))) {
+            if (any(lower, PRICE_WORDS) || RUPEES.matcher(lower).find()) {
                 r.bits |= PRICE;
             }
             if (any(lower, PAYMENT_WORDS)) {
                 r.bits |= PAYMENT;
             }
-            if (any(lower, REFUSAL_WORDS)) {
+            if (any(lower, REFUSAL_WORDS) || saysNo(lower)) {
                 r.bits |= REFUSAL;
             }
             if (any(lower, COMPLAINT_WORDS)) {

@@ -15037,6 +15037,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         loadedFullChats.clear();
                         resetDialogs(true, getMessagesStorage().getLastSeqValue(), res.pts, date, qts);
                         getStoriesController().cleanup();
+                        com.conuse.crm.Welcome.onUpdatesSkipped(currentAccount); // Conuse: CRM welcome for messages missed while offline
                     });
                 } else {
                     if (res instanceof TLRPC.TL_updates_differenceSlice) {

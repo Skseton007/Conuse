@@ -101,7 +101,29 @@ public final class Schedules {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    /** The schedules of the IDs that are logged in here. */
     public static synchronized List<Schedule> list() {
+        List<Schedule> out = all();
+        out.removeIf(s -> s.account >= com.conuse.accounts.SlotOwners.ASIDE);
+        return out;
+    }
+
+    /** An ID's schedules follow it to its new slot (or are put aside while it is logged out). */
+    public static synchronized void onSlotMoved(int from, int to) {
+        List<Schedule> all = all();
+        boolean changed = false;
+        for (Schedule s : all) {
+            if (s.account == from) {
+                s.account = to;
+                changed = true;
+            }
+        }
+        if (changed) {
+            saveAll(all);
+        }
+    }
+
+    private static List<Schedule> all() {
         List<Schedule> out = new ArrayList<>();
         try {
             JSONArray a = new JSONArray(prefs().getString("list", "[]"));
@@ -127,7 +149,7 @@ public final class Schedules {
     }
 
     public static synchronized void add(Schedule s) {
-        List<Schedule> all = list();
+        List<Schedule> all = all();
         s.id = System.currentTimeMillis();
         all.add(s);
         saveAll(all);
@@ -136,7 +158,7 @@ public final class Schedules {
 
     /** Deletes the schedule and the sends already booked on Telegram for it. */
     public static synchronized void delete(long id) {
-        List<Schedule> all = list();
+        List<Schedule> all = all();
         for (int i = all.size() - 1; i >= 0; i--) {
             Schedule s = all.get(i);
             if (s.id == id) {
@@ -151,10 +173,10 @@ public final class Schedules {
     public static synchronized void topUp() {
         long now = System.currentTimeMillis() / 1000L;
         TimeZone tz = TimeZone.getDefault();
-        List<Schedule> all = list();
+        List<Schedule> all = all();
         boolean changed = false;
         for (Schedule s : all) {
-            if (!s.enabled || !UserConfig.getInstance(s.account).isClientActivated()) {
+            if (!s.enabled || s.account >= com.conuse.accounts.SlotOwners.ASIDE || !UserConfig.getInstance(s.account).isClientActivated()) {
                 continue;
             }
             List<Long> dates = Recurrence.toBook(s.firstAt, s.repeat, s.booked, now, tz);
@@ -163,6 +185,7 @@ public final class Schedules {
             }
             Templates.Template t = s.templateId == 0 ? null : Templates.get(s.templateId);
             boolean anyBooked = false;
+            ConnectionsManager.getInstance(s.account).resumeNetworkMaybe(); // the ID may be asleep
             for (long d : dates) {
                 String text = t != null && (s.text == null || s.text.isEmpty()) ? t.text : s.text;
                 if (Sender.send(s.account, s.dialogId, text, t, (int) d)) {
@@ -219,6 +242,10 @@ public final class Schedules {
         }, TOP_UP_EVERY_MS);
     }
 
+    private static String plain(String s) {
+        return s == null ? "" : s.replaceAll("[*_`~|\\s]+", ""); // Telegram drops formatting marks and outer spaces
+    }
+
     private static void unbook(Schedule s) {
         long now = System.currentTimeMillis() / 1000L;
         HashSet<Integer> dates = new HashSet<>();
@@ -230,6 +257,8 @@ public final class Schedules {
         if (dates.isEmpty() || !UserConfig.getInstance(s.account).isClientActivated()) {
             return;
         }
+        Templates.Template t = s.templateId == 0 ? null : Templates.get(s.templateId);
+        final String text = t != null && (s.text == null || s.text.isEmpty()) ? t.text : s.text;
         MessagesController mc = MessagesController.getInstance(s.account);
         TLRPC.TL_messages_getScheduledHistory req = new TLRPC.TL_messages_getScheduledHistory();
         req.peer = mc.getInputPeer(s.dialogId);
@@ -237,10 +266,26 @@ public final class Schedules {
             if (!(response instanceof TLRPC.messages_Messages)) {
                 return;
             }
+            // one message per date, and the one with this schedule's text: another schedule (or a message the
+            // owner planned by hand) may be booked for the same minute
             ArrayList<Integer> ids = new ArrayList<>();
-            for (TLRPC.Message m : ((TLRPC.messages_Messages) response).messages) {
-                if (dates.contains(m.date)) {
-                    ids.add(m.id);
+            for (int date : dates) {
+                TLRPC.Message same = null;
+                int sameDate = 0;
+                int only = 0;
+                for (TLRPC.Message m : ((TLRPC.messages_Messages) response).messages) {
+                    if (m.date == date) {
+                        sameDate++;
+                        only = m.id;
+                        if (same == null && plain(m.message).equals(plain(text))) {
+                            same = m;
+                        }
+                    }
+                }
+                if (same != null) {
+                    ids.add(same.id);
+                } else if (sameDate == 1) {
+                    ids.add(only);
                 }
             }
             if (ids.isEmpty()) {

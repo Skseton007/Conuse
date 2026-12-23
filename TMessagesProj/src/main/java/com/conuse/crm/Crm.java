@@ -31,6 +31,18 @@ public final class Crm {
 
     private static volatile int[] trackedCache;
 
+    /** The people, tags, sales and planned messages of an ID follow it to its new slot. */
+    public static void onSlotMoved(int from, int to) {
+        IO.execute(() -> {
+            try {
+                CrmDb.get().moveAccount(from, to);
+            } catch (Exception e) {
+                org.telegram.messenger.FileLog.e(e);
+            }
+            org.telegram.messenger.AndroidUtilities.runOnUIThread(Crm::invalidateAccounts);
+        });
+    }
+
     private Crm() {
     }
 
@@ -106,6 +118,10 @@ public final class Crm {
 
     public static void invalidateAccounts() {
         trackedCache = null;
+        org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> {
+            Welcome.start(); // a newly ticked account gets the welcome too
+            com.conuse.push.KeepAlive.refresh(org.telegram.messenger.ApplicationLoader.applicationContext); // and stays connected
+        });
     }
 
     /** First switch-on: the default (current) account is ticked. */

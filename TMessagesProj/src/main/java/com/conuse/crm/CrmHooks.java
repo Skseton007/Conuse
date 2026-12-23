@@ -186,15 +186,19 @@ public final class CrmHooks {
         final long ts = m.messageOwner.date > 0 ? m.messageOwner.date * 1000L : System.currentTimeMillis();
         final String text = text(m);
         final boolean byCrm = CrmSender.isCrmSend(account, dialogId);
+        final boolean auto = CrmSender.isAutoSend(account, dialogId, m.messageOwner.message);
+        if (auto) {
+            Welcome.onOwnMessage(account, dialogId, m);
+        }
         Crm.IO.execute(() -> {
             try {
-                handleOutgoing(account, dialogId, name, first, uname, ts, text, byCrm);
+                handleOutgoing(account, dialogId, name, first, uname, ts, text, byCrm, auto);
             } catch (Throwable ignore) {
             }
         });
     }
 
-    private static void handleOutgoing(int account, long uid, String name, String first, String uname, long ts, String text, boolean byCrm) {
+    private static void handleOutgoing(int account, long uid, String name, String first, String uname, long ts, String text, boolean byCrm, boolean auto) {
         CrmDb db = CrmDb.get();
         db.ensure(account, uid, name, first, uname);
         CrmDb.Person p = db.person(account, uid);
@@ -202,7 +206,9 @@ public final class CrmHooks {
             return;
         }
         ContentValues v = new ContentValues();
-        if (ts >= p.lastTs) {
+        // an automatic message is no answer: somebody who waits for the owner stays on the waiting list
+        boolean stillWaiting = auto && (p.lastDir == 1 || p.has(CrmDb.F_PENDING));
+        if (ts >= p.lastTs && !stillWaiting) {
             v.put("last_ts", ts);
             v.put("last_dir", 2);
             v.put("last_text", text);
@@ -212,7 +218,7 @@ public final class CrmHooks {
             v.put("first_ts", ts);
         }
         v.put("msgs", p.msgs + 1);
-        int flags = p.flags & ~CrmDb.F_PENDING; // replied: the "needs my reply" marker goes away
+        int flags = stillWaiting ? p.flags : p.flags & ~CrmDb.F_PENDING; // replied: the "needs my reply" marker goes away
         if (!byCrm) {
             // a new reminder cycle starts from the owner's own message (AI replies count as the owner's)
             long start = CrmPrefs.remindersStart();
@@ -236,7 +242,7 @@ public final class CrmHooks {
         CrmUi.changed();
     }
 
-    /** From NewUsers: the server confirmed this is the person's very first message to the owner. */
+    /** From NewUsers: the server confirmed this is the person's very first message (the welcome: {@link Welcome}). */
     public static void onFirstTime(int account, long uid) {
         if (!Crm.isTracked(account)) {
             return;
@@ -248,16 +254,10 @@ public final class CrmHooks {
         final String name = UserObject.getUserName(user);
         final String first = user.first_name == null ? "" : user.first_name;
         final String uname = UserObject.getPublicUsername(user) == null ? "" : UserObject.getPublicUsername(user);
-        final boolean sendWelcome = CrmPrefs.welcomeOn() && !aiAnswers(account, uid);
         Crm.IO.execute(() -> {
             CrmDb db = CrmDb.get();
             db.ensure(account, uid, name, first, uname);
             db.setTag(account, uid, CrmDb.TAG_NEW, true, false);
-            CrmDb.Person p = db.person(account, uid);
-            if (p != null && sendWelcome && !p.has(CrmDb.F_BLOCKED)) {
-                String text = NameFill.fill(CrmPrefs.welcomeRich(), first, name, "");
-                org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> CrmSender.sendAuto(account, uid, CrmDb.K_WELCOME, text), 2500);
-            }
             CrmUi.changed();
         });
     }

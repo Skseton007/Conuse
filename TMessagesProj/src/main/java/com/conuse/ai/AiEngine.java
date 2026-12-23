@@ -106,7 +106,7 @@ public final class AiEngine {
     static void onOwnerMessage(int account, long userId) {
         String key = key(account, userId);
         combiner.cancel(key);
-        if (AiSettings.pauseWhenOwnerReplies()) {
+        if (AiSettings.isMasterOn() && AiSettings.pauseWhenOwnerReplies()) { // AI off: nothing to pause, nothing to write
             AiSettings.pause(account, userId, System.currentTimeMillis());
         }
         NeedsYou.clear(account, userId);

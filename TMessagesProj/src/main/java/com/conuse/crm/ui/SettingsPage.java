@@ -86,11 +86,14 @@ final class SettingsPage implements CrmActivity.Page {
         // --- automatic messages
         content.addView(CrmStyle.groupHeader(c, "Automatic messages (welcome / busy reply)"));
         LinearLayout mg = CrmStyle.group(c, content);
-        mg.addView(CrmStyle.switchRow(c, R.drawable.msg_add, CrmStyle.GREEN, "Welcome message", "To a person's very first message; they get the “New” tag. Skipped when AI auto-reply answers that chat.",
+        mg.addView(CrmStyle.switchRow(c, R.drawable.msg_add, CrmStyle.GREEN, "Welcome message", "At once, to everybody who writes for the first time or again after 7 days without a message",
                 CrmPrefs.welcomeOn(), on -> CrmPrefs.put("welcome_on", on)));
         mg.addView(CrmStyle.hairline(c, 56));
         mg.addView(CrmStyle.row(c, R.drawable.msg_edit, CrmStyle.GREEN, "Edit welcome message", CrmPrefs.welcomeText(), "Edit", () ->
                 f.presentFragment(new AutoTextActivity(AutoTextActivity.WELCOME, this::refresh))));
+        mg.addView(CrmStyle.hairline(c, 56));
+        mg.addView(CrmStyle.row(c, R.drawable.msg_recent, CrmStyle.GREEN, "Who got the welcome", "Sent, waiting, or not sent with the reason", null, () ->
+                f.presentFragment(new WelcomeLogActivity())));
         mg.addView(CrmStyle.hairline(c, 56));
         mg.addView(CrmStyle.switchRow(c, R.drawable.msg_mute, CrmStyle.INDIGO, "Busy auto-reply", "“I'll reply shortly” in busy hours, once per person. Never when AI auto-reply answers that chat.",
                 CrmPrefs.busyOn(), on -> CrmPrefs.put("busy_on", on)));

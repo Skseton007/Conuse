@@ -139,6 +139,15 @@ public final class CrmBackup {
                     db.insertWithOnConflict(t, null, v, SQLiteDatabase.CONFLICT_REPLACE);
                 }
             }
+            // what was due between the backup and today must not go out now, all at once
+            long now = System.currentTimeMillis();
+            int[] days = CrmPrefs.reminderOffsets();
+            for (int stage = 0; stage < days.length; stage++) {
+                db.execSQL("UPDATE person SET rem_anchor=0, rem_stage=0 WHERE rem_anchor>0 AND rem_stage=" + stage
+                        + " AND rem_anchor+" + days[stage] * 86_400_000L + "<" + now);
+            }
+            db.execSQL("UPDATE outbox SET status=" + CrmDb.S_SKIPPED + ", err='Old backup: its time was already over' WHERE status="
+                    + CrmDb.S_QUEUED + " AND due<" + now);
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();

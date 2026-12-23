@@ -59,6 +59,7 @@ public final class AiHooks {
                     continue;
                 }
                 NewUsers.onIncoming(account, dialogId, m.getId());
+                com.conuse.crm.Welcome.onIncoming(account, dialogId, m.getId(), m.messageOwner.date * 1000L); // CRM: welcome message
                 com.conuse.crm.CrmHooks.onIncoming(account, user, m); // CRM: track the person (own thread, no AI call)
                 if (now - m.messageOwner.date > MAX_AGE_SECONDS) {
                     continue;
@@ -91,6 +92,9 @@ public final class AiHooks {
             for (MessageObject m : messages) {
                 if (m != null && m.isOut() && !(m.messageOwner instanceof TLRPC.TL_messageService)) {
                     com.conuse.crm.CrmHooks.onOutgoing(account, dialogId, m); // CRM: owner/AI/CRM wrote
+                } else if (m != null && !(m.messageOwner instanceof TLRPC.TL_messageService)) {
+                    // also what was already read on another device: that never reaches onNewMessages
+                    com.conuse.crm.Welcome.onIncoming(account, dialogId, m.getId(), m.messageOwner.date * 1000L);
                 }
             }
             for (MessageObject m : messages) {
