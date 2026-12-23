@@ -18,6 +18,7 @@ The GitHub release notes and the in-app **What's New** screen use the same text.
   you have already answered.
 - CRM: "I don't want…" is recognised as a no, people taken out of a bulk message stay out, reminders due before an old backup
   was made no longer go out after a restore.
+- After an update Conuse is connected at once, also when you do not open it.
 - An account's customers, AI settings and schedules stay with that account when you log out and log in with another one.
 - Downloads made by a form or behind a one-time link work; copying posts never doubles a batch after a dropped connection.
 - "Needs you" opens the chat also when it belongs to another account. The download manager no longer redraws every second.
