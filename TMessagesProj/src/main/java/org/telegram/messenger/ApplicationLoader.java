@@ -214,7 +214,7 @@ public class ApplicationLoader extends Application {
 
                     boolean isSlow = isConnectionSlow();
                     for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                        if (!com.conuse.accounts.AccountSlots.shouldStartAtLaunch(a)) continue; // Conuse
+                        if (!ConnectionsManager.conuseHasInstance(a)) continue; // Conuse: also not the IDs that start later
                         ConnectionsManager.getInstance(a).checkConnection();
                         FileLoader.getInstance(a).onNetworkChanged(isSlow);
                     }
@@ -252,36 +252,42 @@ public class ApplicationLoader extends Application {
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
             if (!com.conuse.accounts.AccountSlots.shouldStartAtLaunch(a)) continue; // Conuse (also skips loading 1000 configs)
             UserConfig.getInstance(a).loadConfig();
-            MessagesController.getInstance(a);
-            if (a == 0) {
-                SharedConfig.pushStringStatus = "__FIREBASE_GENERATING_SINCE_" + ConnectionsManager.getInstance(a).getCurrentTime() + "__";
-            } else {
-                ConnectionsManager.getInstance(a);
-            }
-            TLRPC.User user = UserConfig.getInstance(a).getCurrentUser();
-            if (user != null) {
-                MessagesController.getInstance(a).putUser(user, true);
-                SendMessagesHelper.getInstance(a).checkUnsentMessages();
-                FeedReports.resume(a);
-            }
         }
-
         com.conuse.accounts.AccountOrder.applyOnColdStart(); // Conuse: default account on every cold start
+        // Conuse: the ID on the screen first; the others start one by one after the first screen is up
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (!com.conuse.accounts.AccountSlots.shouldStartAtLaunch(a) || a != 0 && a != UserConfig.selectedAccount) continue;
+            conuseStartAccount(a);
+        }
         com.conuse.accounts.AccountSlots.cleanupEmptySlotsOnce(); // Conuse: old versions made files for every slot
         ApplicationLoader app = (ApplicationLoader) ApplicationLoader.applicationContext;
         app.initPushServices();
         // Conuse battery: keep-alive / auto-reply service on every start of the client, also when the app was
         // opened through the browser or a link (it used to start only from the Telegram screen)
         AndroidUtilities.runOnUIThread(() -> com.conuse.push.KeepAlive.refresh(applicationContext));
+        AndroidUtilities.runOnUIThread(com.conuse.storage.DailyCacheClean::start, 4000); // Conuse: cache cleared at midnight
+        AndroidUtilities.runOnUIThread(com.conuse.accounts.SlotOwners::start, 1400); // Conuse: an ID keeps its data when slots change
+        AndroidUtilities.runOnUIThread(com.conuse.crm.Welcome::start, 1500); // Conuse: CRM welcome messages still open
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("app initied");
         }
 
         MediaController.getInstance();
+        int conuseDelay = 1200;
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
             if (!com.conuse.accounts.AccountSlots.shouldStartAtLaunch(a)) continue; // Conuse
-            ContactsController.getInstance(a).checkAppAccount();
-            DownloadController.getInstance(a);
+            if (a == 0 || a == UserConfig.selectedAccount) {
+                ContactsController.getInstance(a).checkAppAccount();
+                DownloadController.getInstance(a);
+            } else {
+                final int later = a;
+                conuseDelay += 400;
+                AndroidUtilities.runOnUIThread(() -> {
+                    conuseStartAccount(later);
+                    ContactsController.getInstance(later).checkAppAccount();
+                    DownloadController.getInstance(later);
+                }, conuseDelay);
+            }
         }
         BillingController.getInstance().startConnection();
         // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
@@ -290,6 +296,22 @@ public class ApplicationLoader extends Application {
             org.telegram.utils.twidget.WidgetSandboxSession.prewarmEngine(applicationContext);
             org.telegram.ui.Dictation.DictationLid.ensureOnStartup(applicationContext);
         }), 3000);
+    }
+
+    /** Conuse: what upstream does for every account inside the start loop. */
+    private static void conuseStartAccount(int a) {
+        MessagesController.getInstance(a);
+        if (a == 0) {
+            SharedConfig.pushStringStatus = "__FIREBASE_GENERATING_SINCE_" + ConnectionsManager.getInstance(a).getCurrentTime() + "__";
+        } else {
+            ConnectionsManager.getInstance(a);
+        }
+        TLRPC.User user = UserConfig.getInstance(a).getCurrentUser();
+        if (user != null) {
+            MessagesController.getInstance(a).putUser(user, true);
+            SendMessagesHelper.getInstance(a).checkUnsentMessages();
+            FeedReports.resume(a);
+        }
     }
 
     public ApplicationLoader() {

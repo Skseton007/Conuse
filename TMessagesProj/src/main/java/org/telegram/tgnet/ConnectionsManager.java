@@ -305,8 +305,11 @@ public class ConnectionsManager extends BaseController {
     }
 
     public boolean isPushConnectionEnabled() {
-        if (com.conuse.push.KeepAlive.forcePushConnection()) {
+        if (com.conuse.push.KeepAlive.forcePushConnection(currentAccount)) {
             return true; // Conuse: no push token, keep Telegram's light push connection (battery update 2026-12-10)
+        }
+        if (com.conuse.push.KeepAlive.rests(currentAccount)) {
+            return false; // Conuse: an ID that is neither open nor in the CRM sleeps
         }
         SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
         if (preferences.contains("pushConnection")) {

@@ -48,8 +48,13 @@ public final class NewUsers {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    private static Set<String> known; // UI thread; read once, not copied for every message
+
     private static Set<String> known() {
-        return new HashSet<>(prefs().getStringSet("known", new HashSet<>()));
+        if (known == null) {
+            known = new HashSet<>(prefs().getStringSet("known", new HashSet<>()));
+        }
+        return known;
     }
 
     private static synchronized List<Entry> load() {
@@ -90,6 +95,21 @@ public final class NewUsers {
         prefs().edit().putString("list", arr.toString()).apply();
     }
 
+    /** The ID now lives in another slot: its people go with it. */
+    public static synchronized void onSlotMoved(int from, int to) {
+        known = null;
+        boolean changed = false;
+        for (Entry e : load()) {
+            if (e.account == from) {
+                e.account = to;
+                changed = true;
+            }
+        }
+        if (changed) {
+            save();
+        }
+    }
+
     private static synchronized Entry find(int account, long userId) {
         for (Entry e : load()) {
             if (e.account == account && e.userId == userId) {
@@ -115,6 +135,7 @@ public final class NewUsers {
         c.set(Calendar.MILLISECOND, 0);
         long start = c.getTimeInMillis();
         for (Entry e : load()) {
+            if (e.account >= com.conuse.accounts.SlotOwners.ASIDE) continue; // that ID is logged out
             if (e.time >= start) {
                 out.add(e);
             }
@@ -134,14 +155,18 @@ public final class NewUsers {
             return;
         }
         checking.add(key);
-        TelegramBridge.hasMessagesBefore(account, userId, messageId, older -> {
+        // a failed check is repeated with the message it was about: the next message always has an older one
+        int firstSeen = prefs().getInt("first_" + key, 0);
+        int askAbout = firstSeen > 0 ? Math.min(firstSeen, messageId) : messageId;
+        TelegramBridge.hasMessagesBefore(account, userId, askAbout, older -> {
             checking.remove(key);
             if (older == null) {
+                prefs().edit().putInt("first_" + key, askAbout).apply();
                 return; // request failed: try again with the next message
             }
             Set<String> k = known();
             k.add(key);
-            prefs().edit().putStringSet("known", k).apply();
+            prefs().edit().putStringSet("known", new HashSet<>(k)).remove("first_" + key).apply();
             if (!older) {
                 Entry e = new Entry();
                 e.account = account;
@@ -154,7 +179,7 @@ public final class NewUsers {
                 }
                 save();
                 NeedsYou.refreshDialogs(account);
-                com.conuse.crm.CrmHooks.onFirstTime(account, userId); // CRM: "New" tag + welcome message
+                com.conuse.crm.CrmHooks.onFirstTime(account, userId); // CRM: "New" tag
             }
         });
     }

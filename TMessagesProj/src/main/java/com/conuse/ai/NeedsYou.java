@@ -109,6 +109,15 @@ public final class NeedsYou {
         }
     }
 
+    /** Read the saved flags again (an ID moved to another slot). */
+    public static void reload() {
+        synchronized (NeedsYou.class) {
+            flags.clear();
+            loaded = false;
+        }
+        ensureLoaded();
+    }
+
     private static ConcurrentHashMap<Long, Flag> map(int account) {
         ConcurrentHashMap<Long, Flag> m = flags.get(account);
         if (m == null) {
@@ -135,7 +144,11 @@ public final class NeedsYou {
         ensureLoaded();
         List<Flag> out = new ArrayList<>();
         for (ConcurrentHashMap<Long, Flag> m : flags.values()) {
-            out.addAll(m.values());
+            for (Flag f : m.values()) {
+                if (f.account < com.conuse.accounts.SlotOwners.ASIDE) {
+                    out.add(f);
+                }
+            }
         }
         Collections.sort(out, (a, b) -> Long.compare(b.time, a.time));
         return out;

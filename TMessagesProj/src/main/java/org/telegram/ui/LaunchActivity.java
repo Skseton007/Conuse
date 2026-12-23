@@ -1236,6 +1236,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         ConnectionsManager.getInstance(currentAccount).setAppPaused(true, false);
         UserConfig.selectedAccount = account;
         UserConfig.getInstance(0).saveConfig(false);
+        com.conuse.push.KeepAlive.refresh(this); // Conuse: only the open ID and the CRM's IDs stay connected
 
         checkCurrentAccount();
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.activeAccountChanged, account);
@@ -7259,7 +7260,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     protected void onResume() {
         super.onResume();
         WidgetMedia.onAppPaused(false);
-        com.conuse.storage.DailyCacheClean.maybeRun(); // Conuse: clear cache once a day (when due)
         com.conuse.update.Updates.onAppForeground(); // Conuse: quiet GitHub update check (at most every 6 h)
         com.conuse.update.WhatsNew.maybeShow(this); // Conuse: "What's New" once after an update
         isResumed = true;

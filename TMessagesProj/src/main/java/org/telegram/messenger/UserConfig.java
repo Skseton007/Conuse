@@ -221,6 +221,7 @@ public class UserConfig extends BaseController {
                             data.cleanup();
                         }
                         com.conuse.accounts.AccountSlots.setUsed(currentAccount, true); // Conuse
+                        com.conuse.accounts.SlotOwners.onUser(currentAccount, currentUser.id); // Conuse
                     } else {
                         editor.remove("user");
                         com.conuse.accounts.AccountSlots.setUsed(currentAccount, false); // Conuse

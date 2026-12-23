@@ -35,6 +35,16 @@ public final class CopyPostsJob extends ChannelJob {
     private final int value;
     /** Highest source message id already copied. */
     private int cursor;
+    private long seed = Utilities.random.nextLong();
+
+    /** One fixed, well spread number per job and post. */
+    static long randomId(long seed, int id) {
+        long x = seed + id * 0x9E3779B97F4A7C15L;
+        x = (x ^ (x >>> 30)) * 0xBF58476D1CE4E5B9L;
+        x = (x ^ (x >>> 27)) * 0x94D049BB133111EBL;
+        x ^= x >>> 31;
+        return x == 0 ? 1 : x;
+    }
     private List<List<Integer>> batches = new ArrayList<>();
     private int index;
 
@@ -154,10 +164,11 @@ public final class CopyPostsJob extends ChannelJob {
         req.drop_author = true;
         for (int id : batch) {
             req.id.add(id);
-            req.random_id.add(Utilities.random.nextLong());
+            // the same number on every try: after a dropped connection Telegram knows the post was already copied
+            req.random_id.add(randomId(seed, id));
         }
         Tg.send(account, req, (response, error) -> {
-            if (error == null) {
+            if (error == null || error.text != null && error.text.contains("RANDOM_ID_DUPLICATE")) {
                 out.ok();
             } else {
                 out.error(error);
@@ -190,6 +201,7 @@ public final class CopyPostsJob extends ChannelJob {
         o.put("mode", mode);
         o.put("value", value);
         o.put("cursor", cursor);
+        o.put("seed", String.valueOf(seed));
     }
 
     static CopyPostsJob read(int account, JSONObject o) {
@@ -197,7 +209,13 @@ public final class CopyPostsJob extends ChannelJob {
         int value = o.optInt("value");
         int cursor = o.optInt("cursor");
         // a resumed "last N" job continues from its cursor and copies whatever is newer
-        return new CopyPostsJob(account, o.optLong("source"), o.optLong("target"),
+        CopyPostsJob job = new CopyPostsJob(account, o.optLong("source"), o.optLong("target"),
                 cursor > 0 && mode == MODE_LAST ? MODE_ALL : mode, value, cursor);
+        try {
+            job.seed = Long.parseLong(o.optString("seed"));
+        } catch (NumberFormatException ignore) {
+            // saved by an older version
+        }
+        return job;
     }
 }

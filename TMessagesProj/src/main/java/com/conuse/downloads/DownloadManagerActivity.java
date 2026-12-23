@@ -113,6 +113,7 @@ public class DownloadManagerActivity extends BaseFragment implements TransferTra
         content.addView(list, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         fragmentView = scrollView;
+        shown = null;
         rebuild();
         return fragmentView;
     }
@@ -121,6 +122,10 @@ public class DownloadManagerActivity extends BaseFragment implements TransferTra
     public void onTransfersChanged() {
         rebuild();
     }
+
+    private String shown;
+    private final List<ProgressBar> bars = new java.util.ArrayList<>();
+    private final List<TextView> statuses = new java.util.ArrayList<>();
 
     private void rebuild() {
         if (list == null || getParentActivity() == null) {
@@ -138,6 +143,26 @@ public class DownloadManagerActivity extends BaseFragment implements TransferTra
         }
         summary.setText(context.getString(R.string.conuse_dm_summary, active, AndroidUtilities.formatFileSize((long) speed) + "/s"));
 
+        // only numbers changed: write them into the rows; building every row anew each second cost battery
+        // and could swallow a tap on Pause
+        StringBuilder now = new StringBuilder("v");
+        for (TransferTracker.Item item : items) {
+            now.append(item.key).append('|').append(item.state).append('|').append(item.title).append('|').append(item.canPause())
+                    .append(item.canResume()).append(item.canCancel()).append('\n');
+        }
+        if (now.toString().equals(shown) && bars.size() == items.size()) {
+            for (int i = 0; i < items.size(); i++) {
+                bars.get(i).setProgress(items.get(i).progressPercent());
+                String text = statusText(context, items.get(i));
+                if (!text.contentEquals(statuses.get(i).getText())) {
+                    statuses.get(i).setText(text);
+                }
+            }
+            return;
+        }
+        shown = now.toString();
+        bars.clear();
+        statuses.clear();
         list.removeAllViews();
         if (items.isEmpty()) {
             TextView empty = new TextView(context);
@@ -174,12 +199,14 @@ public class DownloadManagerActivity extends BaseFragment implements TransferTra
         bar.setProgress(item.progressPercent());
         int color = item.state == TransferTracker.State.FAILED ? Theme.getColor(Theme.key_text_RedRegular) : Theme.getColor(Theme.key_featuredStickers_addButton);
         bar.setProgressTintList(ColorStateList.valueOf(color));
+        bars.add(bar);
         row.addView(bar, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8, 0, 8, 0, 4));
 
         TextView status = new TextView(context);
         status.setText(statusText(context, item));
         status.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         status.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2));
+        statuses.add(status);
         row.addView(status, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         if (item.upload && item.state == TransferTracker.State.PAUSED) {

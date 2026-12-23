@@ -122,6 +122,7 @@ public final class JobRunner {
         job.report.title = job.title();
         pacer = new Pacer(job.baseGapMs(), System.nanoTime());
         running = true;
+        org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> com.conuse.push.KeepAlive.refresh(org.telegram.messenger.ApplicationLoader.applicationContext));
         paused = false;
         netRetries = 0;
         note = null;
@@ -299,6 +300,7 @@ public final class JobRunner {
                 .putString("last_report", job.report.toJson().toString())
                 .apply();
         running = false;
+        org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> com.conuse.push.KeepAlive.refresh(org.telegram.messenger.ApplicationLoader.applicationContext));
         paused = false;
         note = null;
         changed();

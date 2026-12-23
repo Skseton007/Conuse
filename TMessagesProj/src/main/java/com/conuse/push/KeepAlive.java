@@ -56,9 +56,34 @@ public final class KeepAlive {
     }
 
     /** Hook in ConnectionsManager.isPushConnectionEnabled: forces Telegram's push connection on. */
-    public static boolean forcePushConnection() {
+    public static boolean forcePushConnection(int account) {
         try {
-            return wanted();
+            return wanted() && staysAwake(account);
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /**
+     * Owner's rule (2026-12-23): only the open ID and the CRM's IDs stay connected in the background; an ID
+     * with a channel job or AI auto-reply too. The others sleep ~10 s after their last work: Telegram's network
+     * code never sleeps while a download or upload of that ID runs or waits. Their messages come when opened.
+     */
+    public static boolean staysAwake(int account) {
+        if (account == UserConfig.selectedAccount || com.conuse.crm.Crm.isTracked(account)) {
+            return true;
+        }
+        if (com.conuse.ai.AiSettings.isMasterOn()) {
+            return true;
+        }
+        com.conuse.channels.ChannelJob job = com.conuse.channels.JobRunner.get().current();
+        return job != null && job.account == account;
+    }
+
+    /** An ID that must not keep a connection now, whatever Telegram's own switch says. */
+    public static boolean rests(int account) {
+        try {
+            return wanted() && !staysAwake(account);
         } catch (Throwable e) {
             return false;
         }

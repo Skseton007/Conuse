@@ -70,11 +70,20 @@ public class AiWatchActivity extends BaseFragment {
     }
 
     private void open(int account, long userId) {
-        if (account != currentAccount) {
-            return; // the chat belongs to another account; switch account first
-        }
         Bundle args = new Bundle();
         args.putLong("user_id", userId);
+        if (account != org.telegram.messenger.UserConfig.selectedAccount) {
+            org.telegram.ui.LaunchActivity main = org.telegram.ui.LaunchActivity.instance;
+            if (main == null || !org.telegram.messenger.UserConfig.isValidAccount(account)) {
+                return;
+            }
+            main.switchToAccount(account, true); // the chat belongs to another ID: open that ID first
+            org.telegram.ui.ActionBar.BaseFragment last = org.telegram.ui.LaunchActivity.getSafeLastFragment();
+            if (last != null) {
+                last.presentFragment(new ChatActivity(args));
+            }
+            return;
+        }
         presentFragment(new ChatActivity(args));
     }
 
