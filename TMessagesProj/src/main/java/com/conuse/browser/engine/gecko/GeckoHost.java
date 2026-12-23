@@ -45,7 +45,8 @@ public final class GeckoHost {
     public static final String HELPER_ID = "helper@conuse.app";
     public static final String HELPER_URI = "resource://android/assets/conuse/ext/helper/";
     public static final String UBLOCK_ID = "uBlock0@raymondhill.net";
-    public static final String UBLOCK_ASSET = "conuse/ext/ublock-origin.xpi";
+    /** Not in the APK (6 MB less): fetched once, when the browser starts for the first time. */
+    private static final String UBLOCK_URL = "https://addons.mozilla.org/android/downloads/latest/ublock-origin/latest.xpi";
     public static final String NATIVE_APP = "conuse";
 
     /** Shown by the UI when an extension asks for permissions during install. */
@@ -242,7 +243,7 @@ public final class GeckoHost {
         c.list().accept(com.conuse.browser.data.BrowserBackup::rememberExtensions, e -> { });
     }
 
-    /** First run: installs the bundled, Mozilla-signed uBlock Origin. A user who removes it keeps it removed. */
+    /** First run: installs the Mozilla-signed uBlock Origin. A user who removes it keeps it removed. */
     private void installBundledUBlock() {
         if (BrowserStore.bundledInstalled(UBLOCK_ID)) {
             return;
@@ -256,35 +257,25 @@ public final class GeckoHost {
                     }
                 }
             }
-            new Thread(() -> {
-                File f = new File(ApplicationLoader.applicationContext.getCacheDir(), "ublock-origin.xpi");
-                try (InputStream in = ApplicationLoader.applicationContext.getAssets().open(UBLOCK_ASSET);
-                     OutputStream out = new FileOutputStream(f)) {
-                    byte[] buf = new byte[64 * 1024];
-                    int n;
-                    while ((n = in.read(buf)) > 0) {
-                        out.write(buf, 0, n);
-                    }
-                } catch (Exception e) {
-                    FileLog.e(e);
-                    return;
-                }
-                main.post(() -> {
-                    autoAccept = UBLOCK_ID;
-                    extensions().install("file://" + f.getAbsolutePath(), WebExtensionController.INSTALLATION_METHOD_ONBOARDING).accept(ext -> {
-                        autoAccept = null;
-                        f.delete();
-                        if (ext != null) {
-                            BrowserStore.setBundledInstalled(UBLOCK_ID);
-                            extensions().setAllowedInPrivateBrowsing(ext, true);
-                        }
-                    }, e -> {
-                        autoAccept = null;
-                        f.delete();
-                        FileLog.e("uBlock Origin install failed: " + e);
-                    });
-                });
-            }, "conuse-ublock").start();
+            fetchUBlock(0);
+        });
+    }
+
+    /** From Mozilla's own add-on site; Gecko checks Mozilla's signature. No internet = tried again. */
+    private void fetchUBlock(int attempt) {
+        autoAccept = UBLOCK_ID;
+        extensions().install(UBLOCK_URL, WebExtensionController.INSTALLATION_METHOD_ONBOARDING).accept(ext -> {
+            autoAccept = null;
+            if (ext != null) {
+                BrowserStore.setBundledInstalled(UBLOCK_ID);
+                extensions().setAllowedInPrivateBrowsing(ext, true);
+            }
+        }, e -> {
+            autoAccept = null;
+            FileLog.e("uBlock Origin install failed: " + e);
+            if (attempt < 8) {
+                main.postDelayed(() -> fetchUBlock(attempt + 1), 15_000L * (attempt + 1));
+            }
         });
     }
 

@@ -24,6 +24,7 @@ import android.provider.Settings;
 import androidx.core.content.FileProvider;
 
 import com.conuse.ui.L;
+import com.conuse.update.core.ApkDelta;
 import com.conuse.update.core.Release;
 import com.conuse.update.core.Sha256;
 import com.conuse.update.core.Variant;
@@ -40,6 +41,7 @@ import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
+import java.util.List;
 
 /**
  * Downloads one release APK (foreground service, so it keeps going when you leave the app), checks
@@ -151,16 +153,36 @@ public final class UpdateDownload {
         File[] old = updatesDir().listFiles();
         if (old != null) {
             for (File f : old) {
-                if (!f.getName().equals(file.getName()) && !f.getName().equals(part.getName())) {
+                if (!f.getName().equals(file.getName()) && !f.getName().equals(part.getName())
+                        && !f.getName().equals(file.getName() + ".delta")) {
                     f.delete();
                 }
             }
         }
         long lastUi = 0;
         int attempts = 0;
+        boolean whole = false;
         while (!cancel) {
             HttpURLConnection http = null;
             try {
+                if (!whole && !part.exists()) {
+                    if (fetchChanges(c, service)) {
+                        state = State.VERIFYING;
+                        Updates.changed();
+                        if (Sha256.same(Sha256.ofFile(file), asset.sha256)) {
+                            verifyAndFinish(c);
+                            return;
+                        }
+                        file.delete();
+                        state = State.DOWNLOADING;
+                    }
+                    if (cancel) {
+                        break;
+                    }
+                    whole = true; // not possible with this pair of files: the usual full download
+                    total = asset.size;
+                    done = 0;
+                }
                 long have = part.exists() ? part.length() : 0;
                 if (have > total && total > 0) {
                     part.delete();
@@ -245,6 +267,141 @@ public final class UpdateDownload {
         done = 0;
         Updates.changed();
         cancelNotification(c);
+    }
+
+    /**
+     * Builds the new APK from the installed one + the changed parts (about 40 instead of 270 MB). True = the file is
+     * there (not checked yet), false = do a full download. A broken connection throws; the next try goes on from there.
+     */
+    private static boolean fetchChanges(Context c, Service service) throws java.io.IOException {
+        long size = asset.size;
+        if (size <= 0 || !asset.url.startsWith("http")) {
+            return false;
+        }
+        List<ApkDelta.Piece> plan;
+        File delta = new File(file.getPath() + ".delta");
+        try (RandomAccessFile mine = new RandomAccessFile(c.getApplicationInfo().sourceDir, "r")) {
+            int tail = (int) Math.min(size, ApkDelta.TAIL);
+            byte[] end = range(size - tail, tail);
+            long[] dir = end == null ? null : ApkDelta.directory(end, size);
+            if (dir == null || dir[1] > 8 << 20) {
+                return false;
+            }
+            byte[] fresh = range(dir[0], (int) dir[1]);
+            long mySize = mine.length();
+            byte[] myEnd = local(mine, mySize - Math.min(mySize, ApkDelta.TAIL), (int) Math.min(mySize, ApkDelta.TAIL));
+            long[] myDir = ApkDelta.directory(myEnd, mySize);
+            if (fresh == null || myDir == null || myDir[1] > 8 << 20) {
+                return false;
+            }
+            plan = ApkDelta.plan(ApkDelta.entries(fresh), ApkDelta.entries(local(mine, myDir[0], (int) myDir[1])), size, e -> {
+                try {
+                    return ApkDelta.dataStart(e, local(mine, e.header, 30));
+                } catch (java.io.IOException x) {
+                    return -1;
+                }
+            });
+            long fetch = ApkDelta.toFetch(plan);
+            if (fetch > size * 8 / 10) {
+                return false; // hardly anything in common
+            }
+            total = fetch;
+            done = 0;
+            byte[] buf = new byte[128 * 1024];
+            long lastUi = 0;
+            try (RandomAccessFile out = new RandomAccessFile(delta, "rw")) {
+                long have = Math.min(out.length(), size);
+                out.setLength(have);
+                out.seek(have);
+                for (ApkDelta.Piece p : plan) {
+                    long skip = Math.min(p.length, Math.max(0, have - p.at)); // written before the connection broke
+                    long left = p.length - skip;
+                    if (p.local < 0) {
+                        done += skip;
+                    }
+                    if (left == 0) {
+                        continue;
+                    }
+                    HttpURLConnection http = null;
+                    try {
+                        InputStream in = null;
+                        if (p.local >= 0) {
+                            mine.seek(p.local + skip);
+                        } else {
+                            http = open(p.at + skip, left);
+                            if (http.getResponseCode() != 206) {
+                                return false;
+                            }
+                            in = http.getInputStream();
+                        }
+                        while (left > 0) {
+                            if (cancel) {
+                                return false;
+                            }
+                            int want = (int) Math.min(buf.length, left);
+                            int n = in == null ? mine.read(buf, 0, want) : in.read(buf, 0, want);
+                            if (n <= 0) {
+                                throw new java.io.IOException("connection ended early");
+                            }
+                            out.write(buf, 0, n);
+                            left -= n;
+                            if (in != null) {
+                                done += n;
+                            }
+                            long now = SystemClock.elapsedRealtime();
+                            if (now - lastUi > 500) {
+                                lastUi = now;
+                                Updates.changed();
+                                if (service != null) {
+                                    notifyProgress(service);
+                                }
+                            }
+                        }
+                    } finally {
+                        if (http != null) {
+                            http.disconnect();
+                        }
+                    }
+                }
+            }
+        }
+        android.util.Log.i("ConuseUpdate", "fetched " + (done >> 20) + " MB of " + (size >> 20) + " MB, the rest came from the installed app");
+        return delta.renameTo(file);
+    }
+
+    private static byte[] local(RandomAccessFile f, long at, int length) throws java.io.IOException {
+        byte[] b = new byte[length];
+        f.seek(at);
+        f.readFully(b);
+        return b;
+    }
+
+    private static HttpURLConnection open(long at, long length) throws java.io.IOException {
+        HttpURLConnection h = (HttpURLConnection) new URL(asset.url).openConnection();
+        h.setConnectTimeout(10000);
+        h.setReadTimeout(30000);
+        h.setRequestProperty("User-Agent", "Conuse-Android-Updater");
+        h.setRequestProperty("Accept", "application/octet-stream");
+        h.setRequestProperty("Accept-Encoding", "identity");
+        h.setRequestProperty("Range", "bytes=" + at + "-" + (at + length - 1));
+        return h;
+    }
+
+    /** A few bytes of the new APK; null = the server does not serve parts. */
+    private static byte[] range(long at, int length) throws java.io.IOException {
+        HttpURLConnection h = open(at, length);
+        try {
+            if (h.getResponseCode() != 206) {
+                return null;
+            }
+            byte[] b = new byte[length];
+            try (java.io.DataInputStream in = new java.io.DataInputStream(h.getInputStream())) {
+                in.readFully(b);
+            }
+            return b;
+        } finally {
+            h.disconnect();
+        }
     }
 
     private static void verifyAndFinish(Context c) {

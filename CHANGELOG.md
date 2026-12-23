@@ -9,8 +9,18 @@ The GitHub release notes and the in-app **What's New** screen use the same text.
 ### Added
 - **Save mobile data** (Settings → Conuse → Battery): fewer automatic downloads, videos and GIFs play on tap, and YouTube
   stays at 480p or less while you are on mobile data. Off by default; your own auto-download settings are not changed.
+- **Storage** page in Settings: see and delete downloaded media of one account, of all accounts, and of the browser, by hand.
+- CRM: **Who got the welcome** shows who got it, who did not, and why.
 
 ### Fixed
+- The CRM welcome message now reaches everybody who writes for the first time and everybody who writes again after 7 quiet
+  days, also when auto-reply is on, when the phone was offline or when Telegram asked to wait. It is sent once, never when
+  you have already answered.
+- CRM: "I don't want…" is recognised as a no, people taken out of a bulk message stay out, reminders due before an old backup
+  was made no longer go out after a restore.
+- An account's customers, AI settings and schedules stay with that account when you log out and log in with another one.
+- Downloads made by a form or behind a one-time link work; copying posts never doubles a batch after a dropped connection.
+- "Needs you" opens the chat also when it belongs to another account. The download manager no longer redraws every second.
 - Conuse no longer keeps the processor busy after you close it (an animation clock never stopped).
 - The chat list no longer keeps the processor busy when it is only lying open: animated emoji in the rows and the glow of
   the shop button rest after 20 seconds without a touch and go on with the next touch.
@@ -18,7 +28,14 @@ The GitHub release notes and the in-app **What's New** screen use the same text.
   after you leave Conuse.
 
 ### Changed
-- Browser tabs that play nothing are frozen one minute after you leave Conuse (five minutes after a paused video) and
+- Only the open account and the CRM's accounts stay connected in the background; the others sleep, unless a download, upload
+  or channel job is running. Their messages arrive when you open them.
+- The app's cache is cleared every night at midnight. Downloaded media is never touched by it.
+- Updates download only the changed parts of the app. The app itself is about 12 MB smaller; the ad blocker is fetched from
+  Mozilla when the browser starts for the first time.
+- The open account loads first, the others right after the first screen; a speed profile makes the first start after an update faster.
+- The open browser tab lives for 10 minutes after you leave Conuse, and is never frozen during an upload or a payment. Other
+  tabs that play nothing are frozen after one minute (five minutes after a paused video) and
   open again where you were, videos included. Tabs with playing sound, private tabs and sites on your "never sleep" list stay.
 
 ## [1.0.0] - 2026-12-16

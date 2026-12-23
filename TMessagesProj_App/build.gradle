@@ -95,6 +95,7 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = false // Conuse: libs stay in the APK (no 200+ MB extracted copy)
+            excludes += "**/libcrashtools.so" // Conuse: 6 MB of GeckoView that nothing loads (checked 2026-12-23)
         }
     }
 
