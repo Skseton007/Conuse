@@ -537,6 +537,71 @@ public class FilePathDatabase {
         return dispatchQueue;
     }
 
+    /** Conuse storage: every file this account's list knows. Waits for the database, never on the UI thread. */
+    public java.util.HashSet<String> conusePaths() {
+        java.util.HashSet<String> out = new java.util.HashSet<>();
+        CountDownLatch latch = new CountDownLatch(1);
+        postRunnable(() -> {
+            SQLiteCursor cursor = null;
+            try {
+                ensureDatabaseCreated();
+                cursor = database.queryFinalized("SELECT path FROM paths UNION SELECT path FROM paths_by_dialog_id");
+                while (cursor.next()) {
+                    String p = cursor.stringValue(0);
+                    if (p != null) {
+                        out.add(p);
+                    }
+                }
+            } catch (Throwable e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+                latch.countDown();
+            }
+        });
+        try {
+            latch.await(10, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException ignore) {
+        }
+        return out;
+    }
+
+    /** Conuse storage: these files were deleted. */
+    public void conuseForget(List<String> files) {
+        java.util.HashSet<String> gone = new java.util.HashSet<>(files);
+        postRunnable(() -> {
+            cache.clear();
+            dirListingCache.clear();
+            SQLitePreparedStatement a = null, b = null;
+            try {
+                ensureDatabaseCreated();
+                database.beginTransaction();
+                a = database.executeFast("DELETE FROM paths WHERE path = ?");
+                b = database.executeFast("DELETE FROM paths_by_dialog_id WHERE path = ?");
+                for (String f : gone) {
+                    a.requery();
+                    a.bindString(1, f);
+                    a.step();
+                    b.requery();
+                    b.bindString(1, shield(f));
+                    b.step();
+                }
+            } catch (Throwable e) {
+                FileLog.e(e);
+            } finally {
+                if (a != null) {
+                    a.dispose();
+                }
+                if (b != null) {
+                    b.dispose();
+                }
+                database.commitTransaction();
+            }
+        });
+    }
+
     public void removeFiles(List<CacheModel.FileInfo> filesToRemove) {
         postRunnable(() -> {
             SQLitePreparedStatement state = null;

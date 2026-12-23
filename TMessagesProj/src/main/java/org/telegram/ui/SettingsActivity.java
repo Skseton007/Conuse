@@ -791,6 +791,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(9002, 0xFF3BA5E8, 0xFF2A7FD0, R.drawable.msg_channel, ApplicationLoader.applicationContext.getString(R.string.conuse_ch_row))); // Conuse: Channel Tools
         items.add(SettingCell.Factory.of(9003, 0xFF34C759, 0xFF1FA347, R.drawable.msg_contacts, "CRM")); // Conuse: CRM
         // Conuse: Share, Course Store (soft glow) and Update, right under CRM
+        items.add(SettingCell.Factory.of(9007, 0xFFFF7A59, 0xFFE5533D, R.drawable.msg_clearcache, com.conuse.ui.L.t("Storage", "स्टोरेज"))); // Conuse: Storage
         items.add(SettingCell.Factory.of(9004, 0xFF5AC8FA, 0xFF2F8FE0, R.drawable.msg_shareout, com.conuse.ui.L.t("Share", "शेयर करें")));
         UItem conuseStore = SettingCell.Factory.of(9005, 0xFFFFB340, 0xFFFF8A00, R.drawable.menu_shop, com.conuse.ui.L.t("Course Store", "कोर्स स्टोर"));
         conuseStore.object = com.conuse.ui.SoftGlow.ROW_TAG;
@@ -981,6 +982,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 9002: presentSettingFragment(new com.conuse.channels.ui.ChannelToolsActivity()); break; // Conuse: Channel Tools
             case 9003: presentSettingFragment(new com.conuse.crm.ui.CrmActivity()); break; // Conuse: CRM
+            case 9007: presentSettingFragment(new com.conuse.storage.StorageActivity()); break; // Conuse: Storage
             case 9004: com.conuse.links.ConuseActions.share(getParentActivity()); break; // Conuse: Share
             case 9005: com.conuse.links.ConuseActions.openCourseStore(getParentActivity()); break; // Conuse: Course Store
             case 9006: presentSettingFragment(new com.conuse.update.UpdateActivity()); break; // Conuse: Update

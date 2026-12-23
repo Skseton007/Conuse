@@ -109,26 +109,11 @@ public class ConuseSettingsActivity extends BaseFragment {
         content.addView(info(context, context.getString(R.string.conuse_keepalive_info)));
         content.addView(info(context, context.getString(R.string.conuse_keepalive_info_hinglish)));
 
-        // Storage (2026-12-12): Clear cache once a day by itself (com.conuse.storage.DailyCacheClean)
+        // Storage (2026-12-23): cache at midnight, downloaded media by hand, all on one page
         LinearLayout storage = card(context, content);
         storage.addView(header(context, "Storage"));
-        org.telegram.ui.Cells.TextCheckCell daily = com.conuse.ui.Ui.check(context, "Clear cache every day",
-                cacheLine(), com.conuse.storage.DailyCacheClean.isOn(), true,
-                on -> com.conuse.storage.DailyCacheClean.setOn(on));
-        storage.addView(daily);
-        storage.addView(row(context, "Clear cache now", R.drawable.msg_clearcache, false,
-                () -> com.conuse.storage.DailyCacheClean.run(freed -> {
-                    android.widget.Toast.makeText(context, freed < 0
-                            ? "A download or upload is running. Try again when it ends."
-                            : "Cache cleared: " + AndroidUtilities.formatFileSize(freed) + " freed",
-                            android.widget.Toast.LENGTH_SHORT).show();
-                    daily.setTextAndValueAndCheck("Clear cache every day", cacheLine(),
-                            com.conuse.storage.DailyCacheClean.isOn(), true, true);
-                })));
-        content.addView(info(context, "Once a day, when you open Conuse, it clears the cache: saved photos, videos, files, "
-                + "voice messages and stickers that were downloaded (the same as Data and Storage → Clear cache). "
-                + "Chats, contacts, CRM, quick replies and settings stay. Media downloads again when you open it. "
-                + "It waits while a download or upload runs."));
+        storage.addView(row(context, "Cache, downloads and browser data", R.drawable.msg_clearcache, false,
+                () -> presentFragment(new com.conuse.storage.StorageActivity())));
 
         // Chats (2026-12-12): hide stories everywhere
         LinearLayout chats = card(context, content);
@@ -260,17 +245,6 @@ public class ConuseSettingsActivity extends BaseFragment {
     }
 
     /** "Last: 2 hours ago · 120 MB freed" under the daily Clear cache switch. */
-    private static String cacheLine() {
-        long last = com.conuse.storage.DailyCacheClean.lastClean();
-        if (last <= 0) {
-            return "Not run yet. Runs 30 seconds after you open Conuse, once a day.";
-        }
-        long now = System.currentTimeMillis();
-        CharSequence when = now - last < 60_000 ? "just now"
-                : android.text.format.DateUtils.getRelativeTimeSpanString(last, now, android.text.format.DateUtils.MINUTE_IN_MILLIS);
-        return "Last: " + when
-                + " · " + AndroidUtilities.formatFileSize(com.conuse.storage.DailyCacheClean.lastFreedBytes()) + " freed";
-    }
 
     private static TextView header(Context context, String text) {
         TextView header = new TextView(context);

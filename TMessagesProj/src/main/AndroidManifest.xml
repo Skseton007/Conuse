@@ -494,6 +494,8 @@
         <service android:name="com.conuse.update.UpdateCheckJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name="com.conuse.browser.media.MediaPlayService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <receiver android:name="com.conuse.browser.media.MediaActionReceiver" android:exported="false" />
+        <!-- Conuse: the cache is cleared at midnight -->
+        <receiver android:name="com.conuse.storage.DailyCacheClean$NightReceiver" android:exported="false" />
         <!-- Conuse CRM: one alarm at a time for the next reminder / bulk message; boot and update set it again -->
         <receiver android:name="com.conuse.crm.CrmSender$CrmAlarmReceiver" android:exported="false">
             <intent-filter>
