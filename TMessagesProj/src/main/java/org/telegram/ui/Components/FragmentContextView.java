@@ -1421,13 +1421,15 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         notificationsLocker.unlock();
         topPadding = 0;
 
-        removeObservers();
         if (!isLocation) {
             for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                if (!com.conuse.accounts.AccountSlots.isLive(a)) continue; // Conuse
+                // Conuse: exactly the slots onAttachedToWindow subscribed (before removeObservers clears them). It used
+                // to subscribe all 1000 and leave only the live ones, so every closed chat list stayed in memory.
+                if (observersGroup[a] == null) continue;
                 GroupCallMessagesController.getInstance(a).unsubscribeFromCallMessages(0, this);
             }
         }
+        removeObservers();
 
         if (currentStyle == STYLE_ACTIVE_GROUP_CALL || currentStyle == STYLE_CONNECTING_GROUP_CALL) {
             Theme.getFragmentContextViewWavesDrawable().removeParent(this);
@@ -1469,6 +1471,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             checkLiveLocation(true);
         } else {
             for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                if (!com.conuse.accounts.AccountSlots.isLive(a)) continue; // Conuse
                 observersGroup[a] = NotificationCenter.getInstance(a)
                     .createObserversGroup(this)
                     .add(NotificationCenter.messagePlayingDidReset)

@@ -12,7 +12,8 @@ The GitHub release notes and the in-app **What's New** screen use the same text.
 
 ### Fixed
 - Conuse no longer keeps the processor busy after you close it (an animation clock never stopped).
-- Memory of closed screens is given back one minute after you leave Conuse.
+- Closed screens no longer stay in memory (one listener was never removed), and picture caches are emptied one minute
+  after you leave Conuse.
 
 ### Changed
 - Browser tabs that play nothing are frozen one minute after you leave Conuse (five minutes after a paused video) and

@@ -22,8 +22,8 @@ import org.telegram.utils.pip.PipCoordinator;
  * Gives memory back after the last Conuse screen was closed (2026-12-23).
  *
  * The keep-alive service makes Android treat Conuse as an app in use, so Android's own clean-up for
- * background apps never ran: every closed main screen (about 3,500 views and its pictures) stayed in memory
- * as garbage. Measured on the owner's phone: 13 closed screens, 12 of them held by nothing, 2 GB in total.
+ * background apps hardly ran and picture caches stayed full. (The 2 GB measured on the owner's phone were
+ * mostly closed main screens that {@code FragmentContextView} kept alive; that is fixed there.)
  *
  * One clean-up, {@link #DELAY_MS} after the last screen went away. Nothing runs while a screen is open, and
  * nothing repeats in the background. Pictures still in use (popup video, call window) are not touched: the
