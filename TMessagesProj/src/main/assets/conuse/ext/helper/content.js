@@ -273,6 +273,19 @@
     }
   };
 
+  // typed into a form (not a search box): the app keeps this page loaded while the user is in another app
+  var editedAt = 0;
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !e.isTrusted || Date.now() - editedAt < 60000) return;
+    var form = t.form;
+    var work = t.isContentEditable || t.tagName === 'TEXTAREA' && !(t.name === 'q') || /^(password|tel|number|email|file)$/.test(t.type || '')
+      || form && form.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]),select,textarea').length > 1;
+    if (!work) return;
+    editedAt = Date.now();
+    send({ t: 'edited' });
+  }, true);
+
   connect();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', reportMeta, { once: true });

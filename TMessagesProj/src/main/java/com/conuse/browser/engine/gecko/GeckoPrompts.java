@@ -349,6 +349,10 @@ final class GeckoPrompts implements PromptDelegate {
             return GeckoResult.fromValue(prompt.dismiss());
         }
         GeckoResult<PromptResponse> r = result();
+        GeckoEngine tab = GeckoEngine.forSession(session);
+        if (tab != null) {
+            tab.holdForUpload();
+        }
         u.pickFiles(prompt.mimeTypes, prompt.type == FilePrompt.Type.MULTIPLE, prompt.capture != FilePrompt.Capture.NONE, uris -> {
             if (uris == null || uris.length == 0) {
                 r.complete(prompt.dismiss());

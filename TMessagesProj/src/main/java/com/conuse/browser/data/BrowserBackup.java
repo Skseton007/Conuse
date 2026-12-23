@@ -193,6 +193,7 @@ public final class BrowserBackup {
                 n.sites++;
             }
             db.setTransactionSuccessful();
+            BrowserDb.get().forgetSiteCache();
         } finally {
             db.endTransaction();
         }

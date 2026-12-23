@@ -152,14 +152,36 @@ public final class GeckoEngine implements BrowserEngine {
     }
 
     @Override
-    public boolean isPlayingSound() {
-        return com.conuse.browser.media.AudioOnlyPlayer.activeFor(this)
+    public boolean isPlayingSound() { // a paused "Audio only" or popup player is silent: its tab may be frozen
+        return com.conuse.browser.media.AudioOnlyPlayer.playingFor(this)
                 || com.conuse.browser.media.MediaCenter.get().isPlayingIn(session);
+    }
+
+    /** elapsedRealtime until which the page must stay loaded (see {@link #holdsWork()}). */
+    private long holdUntil;
+    private static final long HOLD_FORM_MS = 30 * 60_000L;
+    /** A big file on a slow connection takes long; the page can't tell when it is through. */
+    private static final long HOLD_UPLOAD_MS = 3 * 3_600_000L;
+    private static final java.util.regex.Pattern PAYMENT = java.util.regex.Pattern.compile(
+            "razorpay|paytm|phonepe|payu|cashfree|billdesk|ccavenue|instamojo|juspay|easebuzz|stripe|paypal|checkout|/pay(?:ment)?s?(?:[/?.]|$)|netbank|3dsecure|/acs|/otp|upi");
+
+    @Override
+    public boolean holdsWork() {
+        return android.os.SystemClock.elapsedRealtime() < holdUntil;
+    }
+
+    void hold(long ms) {
+        holdUntil = Math.max(holdUntil, android.os.SystemClock.elapsedRealtime() + ms);
+    }
+
+    /** A file dialog of this page is open, or the page has just got the files. */
+    void holdForUpload() {
+        hold(HOLD_UPLOAD_MS);
     }
 
     @Override
     public boolean canSleep() {
-        return !sleeping && !destroyed && !isBusy() && url != null && url.startsWith("http");
+        return !sleeping && !destroyed && !isBusy() && !holdsWork() && url != null && url.startsWith("http");
     }
 
     @Override
@@ -176,13 +198,25 @@ public final class GeckoEngine implements BrowserEngine {
 
     @Override
     public void freeze() {
-        if (!sleeping && !destroyed && !isPlayingSound() && url != null && url.startsWith("http")) {
+        if (!sleeping && !destroyed && !isPlayingSound() && !holdsWork() && url != null && url.startsWith("http")) {
             unload();
         }
     }
 
+    @Override
+    public void sleepAt(String u) {
+        url = u;
+        unload();
+    }
+
     /** Closes the page (its memory, timers and connections go away); {@link #wake()} brings it back. */
     private void unload() {
+        double own = com.conuse.browser.media.AudioOnlyPlayer.positionFor(this);
+        if (own > 0) { // the app's own player had the video: the page goes on from there
+            videoAt = own;
+            videoAtUrl = url;
+        }
+        com.conuse.browser.media.AudioOnlyPlayer.onEngineClosed(this);
         resumeAt = videoAt > 5 && url.equals(videoAtUrl) ? videoAt : 0;
         sleeping = true;
         com.conuse.browser.media.MediaCenter.get().onSessionClosed(session);
@@ -235,6 +269,7 @@ public final class GeckoEngine implements BrowserEngine {
             return;
         }
         sleeping = false;
+        BY_SESSION.remove(session);
         session = buildSession();
         session.open(GeckoHost.get().runtime());
         view.setSession(session);
@@ -393,6 +428,7 @@ public final class GeckoEngine implements BrowserEngine {
     @Override
     public void destroy() {
         destroyed = true;
+        BY_SESSION.remove(session); // the map's value holds its key: without this a closed tab stayed in memory for ever
         com.conuse.browser.media.AudioOnlyPlayer.onEngineClosed(this);
         com.conuse.browser.media.MediaCenter.get().onSessionClosed(session);
         try {
@@ -875,6 +911,9 @@ public final class GeckoEngine implements BrowserEngine {
                         case "media":
                             mediaFound(m.optJSONArray("items"));
                             break;
+                        case "edited":
+                            hold(HOLD_FORM_MS);
+                            break;
                         case "meta":
                             if (listener != null) {
                                 listener.onMeta(GeckoEngine.this, m.optString("title"), m.optString("icon"));
@@ -916,6 +955,10 @@ public final class GeckoEngine implements BrowserEngine {
         public void onPageStart(GeckoSession s, String u) {
             attachViewIfNeeded();
             url = u;
+            holdUntil = 0; // a new page: the form was sent or left
+            if (u != null && PAYMENT.matcher(u.toLowerCase(java.util.Locale.ROOT)).find()) {
+                hold(HOLD_FORM_MS); // the UPI / bank app or the OTP message comes now
+            }
             progress = 5;
             blocked = 0;
             videoPorts.clear();
@@ -1073,6 +1116,7 @@ public final class GeckoEngine implements BrowserEngine {
             } else {
                 intent = new Intent(Intent.ACTION_VIEW, Uri.parse(u)).addCategory(Intent.CATEGORY_BROWSABLE);
             }
+            hold(HOLD_FORM_MS); // the page waits for the other app (UPI, bank, sign-in)
             e.activity().startActivity(intent);
         } catch (ActivityNotFoundException | java.net.URISyntaxException ignore) {
         } catch (Exception ex) {
@@ -1123,11 +1167,9 @@ public final class GeckoEngine implements BrowserEngine {
                 length = Long.parseLong(header(response, "Content-Length"));
             } catch (Exception ignore) {
             }
-            try {
-                if (response.body != null) {
-                    response.body.close();
-                }
-            } catch (Exception ignore) {
+            if (response.body != null) {
+                // kept for the download: a file made by a form or a one-time link cannot be asked for again
+                com.conuse.browser.downloads.PageBody.keep(response.uri, response.body, header(response, "Content-Encoding") == null ? length : -1);
             }
             if (listener != null) {
                 listener.onDownload(GeckoEngine.this, response.uri, org.mozilla.geckoview.GeckoSession.getDefaultUserAgent(), disposition, type, length);

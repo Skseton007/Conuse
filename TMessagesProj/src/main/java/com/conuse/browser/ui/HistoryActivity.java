@@ -16,6 +16,7 @@ import android.widget.LinearLayout;
 import com.conuse.browser.data.BrowserDb;
 import com.conuse.browser.data.Profiles;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
@@ -58,7 +59,8 @@ public class HistoryActivity extends ScreenActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                fill();
+                AndroidUtilities.cancelRunOnUIThread(typed);
+                AndroidUtilities.runOnUIThread(typed, 250);
             }
         });
         content.addView(search, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
@@ -66,10 +68,20 @@ public class HistoryActivity extends ScreenActivity {
         fill();
     }
 
+    private static final int PAGE = 60;
+    private int limit = PAGE;
+    private String shownFor = "";
+    private final Runnable typed = this::fill;
+
     private void fill() {
+        AndroidUtilities.cancelRunOnUIThread(typed);
         list.removeAllViews();
         String q = search.getText().toString().trim();
-        List<BrowserDb.Page> rows = BrowserDb.get().history(Profiles.current(), q, 500);
+        if (!q.equals(shownFor)) {
+            shownFor = q;
+            limit = PAGE;
+        }
+        List<BrowserDb.Page> rows = BrowserDb.get().history(Profiles.current(), q, limit);
         if (rows.isEmpty()) {
             info(list, q.isEmpty() ? "No history yet. Incognito tabs never appear here." : "Nothing found.");
             return;
@@ -96,6 +108,12 @@ public class HistoryActivity extends ScreenActivity {
                                 }
                             })
                             .show());
+        }
+        if (rows.size() >= limit) {
+            row(list, "Show more", null, 0, () -> {
+                limit += 2 * PAGE;
+                fill();
+            }, null);
         }
     }
 

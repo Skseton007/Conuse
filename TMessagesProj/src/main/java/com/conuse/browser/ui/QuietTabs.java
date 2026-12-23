@@ -24,8 +24,9 @@ import org.telegram.messenger.AndroidUtilities;
  * unloaded and comes back (history, scroll position and form data where Gecko keeps them) when the
  * tab is opened. The visible/current tab, busy tabs and never-sleep sites never sleep.
  *
- * With Conuse off the screen (2026-12-23, owner's rule) every tab that plays nothing is frozen after a minute,
- * the current one too: {@link #freezeIdle()}. Paused media keeps its tab for {@link #PAUSED_KEEP_MS}, so the
+ * With Conuse off the screen (2026-12-23, owner's rule) every tab that plays nothing is frozen after a minute, the
+ * open one after {@link #CURRENT_KEEP_MS}: {@link #freezeIdle()}. A tab with an upload, a payment or a half-filled
+ * form is never frozen meanwhile ({@code BrowserEngine.holdsWork}). Paused media keeps its tab for {@link #PAUSED_KEEP_MS}, so the
  * notification's play button still works after a phone call. Private tabs stay: closing them ends their logins.
  *
  * Master switch off = the old behaviour: every tab stays active, nothing sleeps.
@@ -35,7 +36,11 @@ public final class QuietTabs {
     private static final long TICK_MS = 60_000;
     private static final long PAUSED_KEEP_MS = 5 * 60_000;
 
+    private static final long CURRENT_KEEP_MS = 10 * 60_000;
+    private static final long WORK_CHECK_MS = 5 * 60_000;
+
     private static boolean browserVisible;
+    private static long hiddenAt;
     private static boolean ticking;
     private static Tabs.Tab lastCurrent;
 
@@ -44,6 +49,9 @@ public final class QuietTabs {
 
     static void setBrowserVisible(boolean visible) {
         browserVisible = visible;
+        if (!visible) {
+            hiddenAt = SystemClock.elapsedRealtime();
+        }
         for (Tabs.Tab t : Tabs.list) {
             t.engine.setPageHidden(!visible); // background play: the page can't pause its video now
         }
@@ -88,6 +96,12 @@ public final class QuietTabs {
                 continue; // when a playing tab stops, onMediaChanged asks again
             }
             long left = t.soundEnded == 0 ? 0 : t.soundEnded + PAUSED_KEEP_MS - now;
+            if (t == Tabs.current()) {
+                left = Math.max(left, hiddenAt + CURRENT_KEEP_MS - now);
+            }
+            if (t.engine.holdsWork()) {
+                left = Math.max(left, WORK_CHECK_MS);
+            }
             if (left > 0) {
                 again = again == 0 ? left : Math.min(again, left);
                 continue;

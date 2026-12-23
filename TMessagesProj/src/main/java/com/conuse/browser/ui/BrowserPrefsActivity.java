@@ -128,7 +128,7 @@ public class BrowserPrefsActivity extends ScreenActivity {
                     applyGecko();
                     refresh();
                 });
-        info(quiet, "Paused tabs stop timers, auto-refresh and background loading, so they use almost no mobile data. Tabs playing sound or video, the popup player and downloads keep running. Off: every tab keeps running like before.");
+        info(quiet, "Paused tabs stop timers, auto-refresh and background loading, so they use almost no mobile data. When you leave Conuse, other tabs are unloaded after 1 minute and the open tab after 10 minutes; they come back when you open them. Tabs playing sound, uploads, payments, half-filled forms and downloads are never cut off. Off: every tab keeps running like before.");
         if (BrowserStore.quietTabs()) {
             row(quiet, "Put idle tabs to sleep after", sleepLabel(BrowserStore.sleepAfterMinutes()), R.drawable.msg_recent, this::pickSleepTime, null);
             info(quiet, "A sleeping tab frees memory and data. It stays in the tab list (dimmed, with \"zzz\") and loads again when you open it, back to where you were where possible.");
@@ -179,7 +179,7 @@ public class BrowserPrefsActivity extends ScreenActivity {
     }
 
     private static String sleepLabel(int m) {
-        if (m <= 0) return "Never: tabs stay ready";
+        if (m <= 0) return "Never while Conuse is open";
         return m % 60 == 0 ? (m / 60) + (m == 60 ? " hour" : " hours") + " without use" : m + " minutes without use";
     }
 
@@ -187,7 +187,7 @@ public class BrowserPrefsActivity extends ScreenActivity {
         int[] values = {0, 5, 15, 30, 60, 180};
         new AlertDialog.Builder(this)
                 .setTitle("Put idle tabs to sleep after")
-                .setItems(new CharSequence[]{"Never (recommended: tabs open at once)", "5 minutes", "15 minutes", "30 minutes", "1 hour", "3 hours", "Custom…"}, (d, which) -> {
+                .setItems(new CharSequence[]{"Never while Conuse is open", "5 minutes", "15 minutes", "30 minutes", "1 hour", "3 hours", "Custom…"}, (d, which) -> {
                     if (which < values.length) {
                         BrowserStore.setSleepAfterMinutes(values[which]);
                         refresh();

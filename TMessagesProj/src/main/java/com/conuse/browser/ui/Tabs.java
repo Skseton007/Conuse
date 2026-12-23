@@ -145,6 +145,14 @@ final class Tabs {
         BrowserStore.saveSession(a.toString());
     }
 
+    /** A tab from the last session: listed, but its page loads only when it is opened. */
+    static void restoreAsleep(BrowserHostActivity host, String url) {
+        Tab t = create(host, BrowserEngine.TabOptions.normal(), null);
+        t.newTabPage = false;
+        t.lastUrl = url;
+        t.engine.sleepAt(url);
+    }
+
     static List<String> savedUrls() {
         List<String> out = new ArrayList<>();
         try {

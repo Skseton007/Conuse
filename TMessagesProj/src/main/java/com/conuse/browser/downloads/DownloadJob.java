@@ -151,9 +151,63 @@ final class DownloadJob extends Thread {
             item.parts.clear();
             return Storage.publish(file, item.name, Storage.mimeFor(item.name, item.mime));
         }
-        fetch(item.parts.get(0), file, headers());
+        PageBody page = PageBody.take(item.url);
+        try {
+            boolean done = page != null && page.first(item.url) && fromPage(page, item.parts.get(0), file);
+            if (!done) {
+                if (!item.url.startsWith("http")) {
+                    throw new IOException("The page no longer has this file. Open the page and download it again.");
+                }
+                try {
+                    fetch(item.parts.get(0), file, headers());
+                } catch (Cancelled e) {
+                    throw e;
+                } catch (IOException e) {
+                    if (page == null || page.first(item.url) || !fromPage(page, item.parts.get(0), file)) {
+                        throw e;
+                    }
+                }
+            }
+        } finally {
+            if (page != null) {
+                page.close();
+            }
+        }
         item.size = file.length();
         return Storage.publish(file, item.name, Storage.mimeFor(item.name, item.mime));
+    }
+
+    /** The bytes the page itself was sending. False = they broke off, ask the server. */
+    private boolean fromPage(PageBody page, DownloadItem.Part part, File file) throws Cancelled {
+        part.got = "";
+        part.received = 0;
+        part.done = false;
+        part.total = page.length;
+        try (OutputStream out = new FileOutputStream(file)) {
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = page.in.read(buf)) > 0) {
+                check();
+                out.write(buf, 0, n);
+                part.received += n;
+                report();
+            }
+        } catch (Cancelled e) {
+            throw e;
+        } catch (IOException | RuntimeException e) {
+            FileLog.e(e);
+            part.total = -1;
+            part.received = 0;
+            return false;
+        }
+        if (page.length > 0 && file.length() < page.length) {
+            part.total = -1;
+            part.received = 0;
+            return false;
+        }
+        part.total = file.length();
+        part.done = true;
+        return true;
     }
 
     /** Downloads one part to {@code file}, resuming what is there. */

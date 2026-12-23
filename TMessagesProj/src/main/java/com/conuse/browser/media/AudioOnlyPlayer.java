@@ -57,6 +57,16 @@ public final class AudioOnlyPlayer {
         return current != null && current.engine == e;
     }
 
+    /** The app's own player is really playing for this tab, not just open and paused. */
+    public static boolean playingFor(GeckoEngine e) {
+        return activeFor(e) && current.isPlaying();
+    }
+
+    /** Where the app's own player stands for this tab, in seconds (0 = none). */
+    public static double positionFor(GeckoEngine e) {
+        return activeFor(e) && current.player != null ? current.player.getCurrentPosition() / 1000.0 : 0;
+    }
+
     /** Sound-only playback (not the mini player) for this tab. */
     public static boolean audioOnlyFor(GeckoEngine e) {
         return activeFor(e) && !current.mini;

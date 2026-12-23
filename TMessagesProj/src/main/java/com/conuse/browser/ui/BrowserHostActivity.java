@@ -281,6 +281,7 @@ public class BrowserHostActivity extends Activity implements BrowserEngine.Liste
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        com.conuse.browser.ext.ExtensionUi.detach(this);
         if (mini != null) {
             com.conuse.browser.media.AudioOnlyPlayer p = com.conuse.browser.media.AudioOnlyPlayer.current();
             if (p != null && p.isMini()) p.setSurfaceView(null);
@@ -318,7 +319,7 @@ public class BrowserHostActivity extends Activity implements BrowserEngine.Liste
         Uri data = intent == null ? null : intent.getData();
         if (firstStart && Tabs.list.isEmpty() && BrowserStore.restoreSession()) {
             for (String u : Tabs.savedUrls()) {
-                Tabs.create(this, BrowserEngine.TabOptions.normal(), u);
+                Tabs.restoreAsleep(this, u); // all of them at once cost data and seconds
             }
             Tabs.current = Tabs.list.size() - 1;
         }

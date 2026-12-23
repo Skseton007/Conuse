@@ -78,6 +78,13 @@ public final class ExtensionUi {
     }
 
     /** Re-reads the installed extensions and hooks their delegates. */
+    /** The screen is gone: do not keep it in memory. */
+    public static void detach(TabHost h) {
+        if (host == h) {
+            host = null;
+        }
+    }
+
     public static void refresh() {
         GeckoHost.get().extensions().list().accept(list -> {
             if (list == null) return;

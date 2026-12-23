@@ -189,6 +189,16 @@ public interface BrowserEngine {
     default void freeze() {
     }
 
+    /** An upload, a payment, a half-filled form: unloading the page now would lose the user's work. */
+    default boolean holdsWork() {
+        return false;
+    }
+
+    /** Shows as a sleeping tab of this page; it loads when the tab is opened. */
+    default void sleepAt(String url) {
+        loadUrl(url);
+    }
+
     default boolean isSleeping() {
         return false;
     }

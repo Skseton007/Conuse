@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Conuse browser helper",
-  "version": "2.0",
+  "version": "2.1",
   "description": "Built-in part of the Conuse browser: page scripts (YouTube cleaner), reader mode, site icons and video tools.",
   "browser_specific_settings": {
     "gecko": { "id": "helper@conuse.app" }

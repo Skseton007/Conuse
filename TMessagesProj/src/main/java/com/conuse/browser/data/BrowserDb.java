@@ -80,10 +80,32 @@ public final class BrowserDb extends SQLiteOpenHelper {
 
     // ---- history ----
 
+    /** History is written beside the screen's thread: it ran on every page and made scrolling hitch. */
+    private static final java.util.concurrent.ExecutorService WRITER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "conuse-history");
+        t.setPriority(Thread.MIN_PRIORITY + 1);
+        return t;
+    });
+    private int sinceTrim = 40;
+
+    private static void write(Runnable r) {
+        WRITER.execute(() -> {
+            try {
+                r.run();
+            } catch (Throwable e) {
+                org.telegram.messenger.FileLog.e(e);
+            }
+        });
+    }
+
     public void addHistory(String profile, String url, String title) {
         if (url == null || !url.startsWith("http")) {
             return;
         }
+        write(() -> insertHistory(profile, url, title));
+    }
+
+    private void insertHistory(String profile, String url, String title) {
         SQLiteDatabase db = getWritableDatabase();
         long now = System.currentTimeMillis();
         try (Cursor c = db.rawQuery("SELECT id, time FROM history WHERE profile=? ORDER BY time DESC LIMIT 1", new String[]{profile})) {
@@ -109,6 +131,10 @@ public final class BrowserDb extends SQLiteOpenHelper {
         v.put("time", now);
         db.insert("history", null, v);
         // keep the table small
+        if (++sinceTrim < 50) {
+            return;
+        }
+        sinceTrim = 0;
         db.execSQL("DELETE FROM history WHERE profile=? AND id NOT IN (SELECT id FROM history WHERE profile=? ORDER BY time DESC LIMIT 5000)",
                 new Object[]{profile, profile});
     }
@@ -119,8 +145,8 @@ public final class BrowserDb extends SQLiteOpenHelper {
         }
         ContentValues v = new ContentValues();
         v.put("title", title);
-        getWritableDatabase().update("history", v,
-                "id=(SELECT id FROM history WHERE profile=? AND url=? ORDER BY time DESC LIMIT 1)", new String[]{profile, url});
+        write(() -> getWritableDatabase().update("history", v,
+                "id=(SELECT id FROM history WHERE profile=? AND url=? ORDER BY time DESC LIMIT 1)", new String[]{profile, url}));
     }
 
     public List<Page> history(String profile, String query, int limit) {
@@ -301,10 +327,21 @@ public final class BrowserDb extends SQLiteOpenHelper {
 
     // ---- per-site settings ----
 
+    /** Asked many times while a page loads: answered from memory. */
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.Set<String>> siteCache = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public void forgetSiteCache() {
+        siteCache.clear();
+    }
+
     public boolean siteFlag(String profile, String host, String column) {
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT " + column + " FROM sites WHERE profile=? AND host=?", new String[]{profile, host})) {
-            return c.moveToFirst() && c.getInt(0) == 1;
+        String key = column + "|" + profile;
+        java.util.Set<String> set = siteCache.get(key);
+        if (set == null) {
+            set = new java.util.HashSet<>(sitesWith(profile, column));
+            siteCache.put(key, set);
         }
+        return set.contains(host);
     }
 
     public void setSiteFlag(String profile, String host, String column, boolean on) {
@@ -316,6 +353,7 @@ public final class BrowserDb extends SQLiteOpenHelper {
             v.put("host", host);
             db.insert("sites", null, v);
         }
+        siteCache.clear();
     }
 
     public List<String> sitesWith(String profile, String column) {
@@ -330,6 +368,7 @@ public final class BrowserDb extends SQLiteOpenHelper {
 
     public void clearSites(String profile) {
         getWritableDatabase().delete("sites", "profile=?", new String[]{profile});
+        siteCache.clear();
     }
 
     /** Removes everything of a deleted profile. */
@@ -338,6 +377,7 @@ public final class BrowserDb extends SQLiteOpenHelper {
         for (String t : new String[]{"history", "bookmarks", "favourites", "sites", "logins"}) {
             db.delete(t, "profile=?", new String[]{profile});
         }
+        siteCache.clear();
     }
 
     /** One time: copies bookmarks and history of the first browser version (prefs JSON) into the default profile. */
