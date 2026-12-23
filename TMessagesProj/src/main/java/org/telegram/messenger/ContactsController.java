@@ -388,6 +388,9 @@ public class ContactsController extends BaseController {
 
     public void checkAppAccount() {
         systemAccount = null;
+        if (!"com.conuse.app".equals(ApplicationLoader.applicationContext.getPackageName())) {
+            return; // Conuse: the Beta has the same key, so it could remove the real app's entries in Android's account list
+        }
         Utilities.globalQueue.postRunnable(() -> {
             AccountManager am = AccountManager.get(ApplicationLoader.applicationContext);
             try {
@@ -435,6 +438,9 @@ public class ContactsController extends BaseController {
     }
 
     public void deleteUnknownAppAccounts() {
+        if (!"com.conuse.app".equals(ApplicationLoader.applicationContext.getPackageName())) {
+            return; // Conuse: same reason as in checkAppAccount
+        }
         try {
             systemAccount = null;
             AccountManager am = AccountManager.get(ApplicationLoader.applicationContext);

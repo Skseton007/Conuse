@@ -51,6 +51,13 @@ public final class PageBody {
         }, KEEP_MS);
     }
 
+    /** Files that exist only inside the page ("blob:") can be saved while the page is still handing them over. */
+    public static boolean has(String url) {
+        synchronized (waiting) {
+            return url != null && waiting.containsKey(url);
+        }
+    }
+
     static PageBody take(String url) {
         synchronized (waiting) {
             return waiting.remove(url);

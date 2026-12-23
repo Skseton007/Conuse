@@ -67,7 +67,8 @@ public final class DownloadUi {
     /** {@code then} runs after the download started or the user said no. */
     public static void start(Activity a, String url, String userAgent, String disposition, String mime, String referrer, Runnable then) {
         Runnable after = then == null ? () -> { } : then;
-        if (url == null || !(url.startsWith("http:") || url.startsWith("https:") || url.startsWith("data:"))) {
+        if (url == null || !(url.startsWith("http:") || url.startsWith("https:") || url.startsWith("data:")
+                || com.conuse.browser.downloads.PageBody.has(url))) {
             toast(a, "This file only exists inside the page and can't be downloaded");
             after.run();
             return;
