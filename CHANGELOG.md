@@ -6,9 +6,11 @@ The GitHub release notes and the in-app **What's New** screen use the same text.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-28
+
 ### Added
 - **Search all accounts**: one search box for chats, bots, groups, channels and messages of every account; a result opens in its own account.
-- **Downloads of all accounts** and the search button next to the title in the chat list (Share moved to the ⋮ menu).
+- Two new buttons next to the title in the chat list: **Downloads** (every account in one list) and **Search all** (Share moved to the ⋮ menu).
 - **Select many** posts: 10, 100, 1000, any number, or everything up to the newest, then forward them all; a long forward goes on after the app was closed.
 - Forwards go out **without the sender's name** unless you turn it on.
 - **Save mobile data** (Settings → Conuse → Battery): fewer automatic downloads, videos and GIFs play on tap, and YouTube
@@ -29,7 +31,7 @@ The GitHub release notes and the in-app **What's New** screen use the same text.
 - "Needs you" opens the chat also when it belongs to another account. The download manager no longer redraws every second.
 - Conuse no longer keeps the processor busy after you close it (an animation clock never stopped).
 - The chat list no longer keeps the processor busy when it is only lying open: animated emoji in the rows and the glow of
-  the shop button rest after 20 seconds without a touch and go on with the next touch.
+  an animated button rest after 20 seconds without a touch and go on with the next touch.
 - Closed screens no longer stay in memory (one listener was never removed), and picture caches are emptied one minute
   after you leave Conuse.
 
@@ -64,5 +66,6 @@ First public release.
 - Up to 1000 accounts with drag-to-reorder and a default account, hide stories, unlimited pins,
   daily cache cleaning, battery-friendly background connection.
 
-[Unreleased]: https://github.com/Skseton007/Conuse/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Skseton007/Conuse/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Skseton007/Conuse/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Skseton007/Conuse/releases/tag/v1.0.0
