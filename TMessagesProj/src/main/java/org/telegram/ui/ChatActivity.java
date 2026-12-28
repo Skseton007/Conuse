@@ -3869,6 +3869,7 @@ public class ChatActivity extends BaseFragment implements
                         return;
                     }
                     createDeleteMessagesAlert(null, null);
+                } else if (id == 9310) { conuseSelectMany(); // Conuse: select many
                 } else if (id == forward) {
                     openForward(true);
                 } else if (id == share) {
@@ -10998,6 +10999,7 @@ public class ChatActivity extends BaseFragment implements
             if (!isSavedMessages && getDialogId() != UserObject.VERIFY) {
                 actionModeViews.add(actionMode.addItemWithWidth(forward, R.drawable.msg_forward, dp(48), LocaleController.getString(R.string.Forward)));
             }
+            if (chatMode == 0) actionModeViews.add(actionMode.addItemWithWidth(9310, R.drawable.msg_select, dp(44), com.conuse.ui.L.t("Select many", "कई पोस्ट चुनें"))); // Conuse: select many
             actionModeViews.add(actionMode.addItemWithWidth(share, R.drawable.msg_shareout, dp(48), LocaleController.getString(R.string.ShareFile)));
             actionModeViews.add(actionMode.addItemWithWidth(delete, R.drawable.msg_delete, dp(48), LocaleController.getString(R.string.Delete)));
         } else {
@@ -12927,6 +12929,28 @@ public class ChatActivity extends BaseFragment implements
         updatePinnedMessageView(true);
         updateVisibleRows();
         updateSelectedMessageReactions();
+    }
+
+    private void conuseSelectMany() { // Conuse: from the oldest selected post on: 10 / 100 / 1000 / up to the newest
+        int from = Integer.MAX_VALUE;
+        for (int a = 0; a < selectedMessagesIds[0].size(); a++) {
+            from = Math.min(from, selectedMessagesIds[0].keyAt(a));
+        }
+        if (from == Integer.MAX_VALUE || isPeerNoForwards()) {
+            if (isPeerNoForwards()) openForward(true);
+            return;
+        }
+        int topic = (int) getTopicId();
+        if (topic == 0) topic = (int) getThreadId();
+        for (int a = 1; a >= 0; a--) {
+            selectedMessagesIds[a].clear();
+            selectedMessagesCanCopyIds[a].clear();
+            selectedMessagesCanStarIds[a].clear();
+        }
+        hideActionMode();
+        updatePinnedMessageView(true);
+        updateVisibleRows();
+        com.conuse.forward.RangeForward.start(this, currentAccount, getDialogId(), topic, from);
     }
 
     private void openForward(boolean fromActionBar) {
@@ -36153,7 +36177,7 @@ public class ChatActivity extends BaseFragment implements
                         params.suggestionParams = messageSuggestionParams;
                         getSendMessagesHelper().sendMessage(params);
                     }
-                    getSendMessagesHelper().sendMessage(fmessages, did, false, false, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
+                    getSendMessagesHelper().sendMessage(fmessages, did, com.conuse.forward.ForwardTag.hide(), false, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
                 }
                 fragment.finishFragment();
                 createUndoView();

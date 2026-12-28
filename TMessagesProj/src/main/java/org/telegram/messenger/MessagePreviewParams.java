@@ -178,7 +178,7 @@ public class MessagePreviewParams {
     public boolean isSecret;
     public boolean multipleUsers;
 
-    public boolean hideForwardSendersName;
+    public boolean hideForwardSendersName = com.conuse.forward.ForwardTag.hide(); // Conuse: forward tag off by default
     public boolean hideCaption;
     public boolean willSeeSenders;
 

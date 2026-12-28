@@ -459,6 +459,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         com.conuse.ai.AiHooks.onAppForeground(this); // Conuse: auto-reply foreground service
         com.conuse.schedule.Schedules.onAppStart(); // Conuse: book repeating schedules
+        AndroidUtilities.runOnUIThread(com.conuse.forward.RangeForward::resumeSaved, 4000); // Conuse: go on with a forward
         Theme.createCommonChatResources();
         Theme.createDialogsResources(this);
         if (SharedConfig.passcodeHash.length() != 0 && SharedConfig.appLocked) {

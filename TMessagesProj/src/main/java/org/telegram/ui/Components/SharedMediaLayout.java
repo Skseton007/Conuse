@@ -5263,7 +5263,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                         if (message != null) {
                             profileActivity.getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of(message.toString(), did, null, null, null, true, null, null, null, true, 0, 0, null, false));
                         }
-                        profileActivity.getSendMessagesHelper().sendMessage(fmessages, did, false, false, true, 0, 0);
+                        profileActivity.getSendMessagesHelper().sendMessage(fmessages, did, com.conuse.forward.ForwardTag.hide(), false, true, 0, 0);
                     }
                     fragment1.finishFragment();
                     UndoView undoView = null;

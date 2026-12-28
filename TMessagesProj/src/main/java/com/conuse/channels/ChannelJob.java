@@ -97,6 +97,9 @@ public abstract class ChannelJob {
             case BotJob.KIND:
                 job = BotJob.read(account, o);
                 break;
+            case ForwardJob.KIND:
+                job = ForwardJob.read(account, o);
+                break;
             default:
                 return null;
         }
