@@ -274,6 +274,8 @@ fetch TelegramMessenger/Telegram-Android into a scratch clone and port the diff 
 
 - Fix & Verify 2026-12-12 (spec `Downloads\Conuse Fix and Verify Prompt EN.md`, checkpoint branch `before-fixes-2026-12-12`): CRM sender fix, API notice, logos, AI consent, CRM cache/AI-off/rem_start fixes; tested on the phone (Beta test app + emulator test customer). `rem_start` is reset on every reminders off→on. Fixed later the same day (commit `798c409fa`): upload resume (FileUploadOperation callback now uses the answering part's own number/size/iv, offset = part*chunk+bytes; search "Conuse: this part") and in-chat pause shown in the Download manager (`FileLoader.cancelLoadFile` → `TransferTracker.onDownloadStopped`; a cancel that keeps the partial file = Paused). Still true: vivo freezes non-Unrestricted apps and drops CRM alarms.
 
+- 2026-12-28: **v1.1.0 published** (versionCode 74099): search/downloads of all IDs, Select many, forward tag off, link fixes + the 2026-12-23 work. Not yet tried: more than one ID in search, 1000-post forward, resume of a forward after closing, on the owner phone.
+
 ## Backlog (small)
 - Turn the branding sample checks (tmp harness) into a JUnit test in Phase 7.
 - API 23 devices use pre-rendered PNG wordmarks from upstream (only Android 7+ get the Conuse vector).
