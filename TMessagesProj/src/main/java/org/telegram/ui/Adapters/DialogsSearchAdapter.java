@@ -966,7 +966,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
         if (needMessagesSearch == 2) {
             return;
         }
-        String q = query.trim().toLowerCase();
+        String q = com.conuse.links.TelegramLinks.searchText(query).trim().toLowerCase(); // Conuse: link or @name
         if (q.length() == 0) {
             lastSearchId = 0;
             updateSearchResults(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), lastSearchId);

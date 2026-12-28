@@ -252,10 +252,28 @@ public final class SearchAllActivity extends BaseFragment {
             waiting.add(account);
             local(account, q, now);
         }
+        exact(q, now);
         for (int i = 0; i < PARALLEL; i++) {
             next(q, now);
         }
         draw();
+    }
+
+    /** A full username is asked for by name too: Telegram's search does not list every bot and channel. */
+    private void exact(String q, int now) {
+        String name = com.conuse.links.TelegramLinks.searchText(q);
+        if (!name.matches("[A-Za-z][A-Za-z0-9_]{3,31}")) {
+            return;
+        }
+        final int account = home();
+        MessagesController.getInstance(account).getUserNameResolver().resolve(name, peerId -> {
+            if (now != generation || peerId == null || peerId == 0 || peerId == Long.MAX_VALUE) {
+                return;
+            }
+            MessagesController mc = MessagesController.getInstance(account);
+            addChat(everywhere, account, peerId > 0 ? mc.getUser(peerId) : mc.getChat(-peerId));
+            redraw();
+        });
     }
 
     /** What the phone already knows: no network, also for resting IDs. */
@@ -265,7 +283,7 @@ public final class SearchAllActivity extends BaseFragment {
             ArrayList<Object> result = new ArrayList<>();
             ArrayList<CharSequence> names = new ArrayList<>();
             ArrayList<TLRPC.User> encrypted = new ArrayList<>();
-            storage.localSearch(0, q.toLowerCase(), result, names, encrypted, null, -1);
+            storage.localSearch(0, com.conuse.links.TelegramLinks.searchText(q).toLowerCase(), result, names, encrypted, null, -1);
             AndroidUtilities.runOnUIThread(() -> {
                 Found f = found.get(account);
                 if (now != generation || f == null) {
@@ -288,7 +306,7 @@ public final class SearchAllActivity extends BaseFragment {
         }
         final int account = waiting.remove(0);
         TLRPC.TL_contacts_search req = new TLRPC.TL_contacts_search();
-        req.q = q.startsWith("@") ? q.substring(1) : q;
+        req.q = com.conuse.links.TelegramLinks.searchText(q);
         req.limit = 30;
         Tg.send(account, req, (response, error) -> {
             Found f = found.get(account);

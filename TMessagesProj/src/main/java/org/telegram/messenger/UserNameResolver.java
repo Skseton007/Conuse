@@ -4,6 +4,7 @@ import android.text.TextUtils;
 import android.util.LruCache;
 
 import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -71,7 +72,17 @@ public class UserNameResolver {
             }
             req = resolveUsername;
         }
-        final int reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+        final int[] reqId = new int[1];
+        final RequestDelegate[] answer = new RequestDelegate[1];
+        final boolean[] again = {false};
+        final TLObject request = req;
+        answer[0] = (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            // Conuse: a network or server hiccup is not "no such username": asked once more, and waited for
+            if (error != null && (error.code < 0 || error.code >= 500) && !again[0] && resolvingConsumers.containsKey(username)) {
+                again[0] = true;
+                reqId[0] = ConnectionsManager.getInstance(currentAccount).sendRequest(request, answer[0]);
+                return;
+            }
             ArrayList<Utilities.Callback<Long>> finalConsumers = resolvingConsumers.remove(username);
             if (finalConsumers == null) {
                 return;
@@ -106,10 +117,11 @@ public class UserNameResolver {
             for (int i = 0; i < finalConsumers.size(); i++) {
                 finalConsumers.get(i).run(peerId);
             }
-        }, ConnectionsManager.RequestFlagFailOnServerErrors));
+        });
+        reqId[0] = ConnectionsManager.getInstance(currentAccount).sendRequest(request, answer[0], ConnectionsManager.RequestFlagFailOnServerErrors);
         return () -> {
             resolvingConsumers.remove(username);
-            ConnectionsManager.getInstance(currentAccount).cancelRequest(reqId, true);
+            ConnectionsManager.getInstance(currentAccount).cancelRequest(reqId[0], true);
         };
     };
 

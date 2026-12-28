@@ -179,7 +179,7 @@ public class SearchAdapterHelper {
         if (allowUsername) {
             if (query.length() > 0) {
                 TLRPC.TL_contacts_search req = new TLRPC.TL_contacts_search();
-                req.q = query;
+                req.q = com.conuse.links.TelegramLinks.searchText(query); // Conuse: a pasted link finds its chat
                 req.limit = 20;
                 requests.add(new Pair<>(req, (response, error) -> {
                     if (delegate.canApplySearchResults(searchId)) {

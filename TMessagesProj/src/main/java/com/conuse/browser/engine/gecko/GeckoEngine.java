@@ -1047,6 +1047,11 @@ public final class GeckoEngine implements BrowserEngine {
         public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession s, LoadRequest request) {
             String u = request.uri == null ? "" : request.uri;
             String scheme = Uri.parse(u).getScheme();
+            boolean asked = request.isDirectNavigation || android.os.SystemClock.uptimeMillis() - lastPageTouch < 5000;
+            // Conuse: a chat / post / invite link opens in Conuse itself, not as Telegram's web page
+            if (asked && com.conuse.links.TelegramLinks.opensInApp(u) && openExternal(u)) {
+                return GeckoResult.deny();
+            }
             if (scheme == null || isWebScheme(scheme)) {
                 return GeckoResult.allow();
             }
@@ -1094,10 +1099,10 @@ public final class GeckoEngine implements BrowserEngine {
         }
     }
 
-    private void openExternal(String u) {
+    private boolean openExternal(String u) {
         EngineUi e = ui;
         if (e == null || e.activity() == null) {
-            return;
+            return false;
         }
         try {
             Intent intent;
@@ -1111,17 +1116,22 @@ public final class GeckoEngine implements BrowserEngine {
                     if (fallback != null && fallback.startsWith("http")) {
                         loadUrl(fallback);
                     }
-                    return;
+                    return true;
                 }
             } else {
                 intent = new Intent(Intent.ACTION_VIEW, Uri.parse(u)).addCategory(Intent.CATEGORY_BROWSABLE);
+                if (u.startsWith("tg:") || com.conuse.links.TelegramLinks.opensInApp(u)) {
+                    intent.setPackage(e.activity().getPackageName()); // Conuse: never another Telegram app
+                }
             }
             hold(HOLD_FORM_MS); // the page waits for the other app (UPI, bank, sign-in)
             e.activity().startActivity(intent);
+            return true;
         } catch (ActivityNotFoundException | java.net.URISyntaxException ignore) {
         } catch (Exception ex) {
             FileLog.e(ex);
         }
+        return false;
     }
 
     private final class Content implements GeckoSession.ContentDelegate {
