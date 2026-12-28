@@ -3221,7 +3221,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             downloadsItem.setVisibility(View.GONE);
             // Conuse: Share (plain) and Course Store (soft glow) in the top bar, before CRM and the ⋮ menu
             // (42 dp wide instead of 48, so the "Conuse" title keeps its room next to the stories avatars)
-            menu.addItemWithWidth(9601, R.drawable.msg_shareout, dp(42), com.conuse.ui.L.t("Share Conuse", "Conuse शेयर करें"));
+            // Conuse: all IDs' downloads and the search over all IDs, next to the title (Share moved into the ⋮ menu)
+            menu.addItemWithWidth(9604, R.drawable.msg_download, dp(42), com.conuse.ui.L.t("Downloads of all IDs", "सारे IDs के downloads"));
+            menu.addItemWithWidth(9603, R.drawable.msg_search, dp(42), com.conuse.ui.L.t("Search all IDs", "सारे IDs में खोजें"));
             ActionBarMenuItem conuseStore = menu.addItemWithWidth(9602, new com.conuse.ui.SoftGlow.IconDrawable(
                     context.getResources().getDrawable(R.drawable.menu_shop).mutate(), 0xFFFF9F0A), dp(42),
                     com.conuse.ui.L.t("Course Store", "कोर्स स्टोर"));
@@ -3876,6 +3878,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     getNotificationsController().showNotifications();
                     checkUi_itemPasscodeVisibility();
                 } else if (id == 9601) { com.conuse.links.ConuseActions.share(getParentActivity()); // Conuse: Share
+                } else if (id == 9603) { presentFragment(new com.conuse.search.SearchAllActivity()); // Conuse: search all IDs
+                } else if (id == 9604) { presentFragment(new com.conuse.downloads.DownloadManagerActivity()); // Conuse: downloads of all IDs
                 } else if (id == 9602) { com.conuse.links.ConuseActions.openCourseStore(getParentActivity()); // Conuse: Course Store
                 } else if (id == 9501) { presentFragment(new com.conuse.crm.ui.CrmActivity()); // Conuse: CRM
                 } else if (id == 3) {
@@ -13636,6 +13640,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         } else {
             isCurrentThemeDark = Theme.isCurrentThemeDark();
         }
+        io.add(R.drawable.msg_shareout, com.conuse.ui.L.t("Share Conuse", "Conuse शेयर करें"), () -> com.conuse.links.ConuseActions.share(getParentActivity())); // Conuse: Share
         io.add(isCurrentThemeDark ? R.drawable.menu_day_mode_24 : R.drawable.menu_night_mode_24,
                 getString(isCurrentThemeDark ? R.string.SwitchThemeToDay : R.string.SwitchThemeToNight), () -> {
             if (switchingTheme) {

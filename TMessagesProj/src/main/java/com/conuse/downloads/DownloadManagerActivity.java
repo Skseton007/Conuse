@@ -75,7 +75,7 @@ public class DownloadManagerActivity extends BaseFragment implements TransferTra
     public View createView(Context context) {
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
         actionBar.setAllowOverlayTitle(true);
-        actionBar.setTitle(context.getString(R.string.conuse_download_manager));
+        actionBar.setTitle(com.conuse.ui.L.t("Downloads · all IDs", "Downloads · सारे IDs"));
         actionBar.createMenu().addItem(MENU_CLEAR, R.drawable.msg_clear).setContentDescription(context.getString(R.string.conuse_dm_clear_finished));
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
@@ -204,6 +204,10 @@ public class DownloadManagerActivity extends BaseFragment implements TransferTra
 
         TextView status = new TextView(context);
         status.setText(statusText(context, item));
+        row.addView(idLine(context, item), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        if (item.state == TransferTracker.State.DONE && item.parent instanceof org.telegram.messenger.MessageObject) {
+            row.setOnClickListener(v -> open((org.telegram.messenger.MessageObject) item.parent));
+        }
         status.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         status.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2));
         statuses.add(status);
@@ -233,6 +237,24 @@ public class DownloadManagerActivity extends BaseFragment implements TransferTra
             row.addView(buttons, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 4, 0, 0));
         }
         return row;
+    }
+
+    /** Which ID this file belongs to. */
+    private TextView idLine(Context context, TransferTracker.Item item) {
+        org.telegram.tgnet.TLRPC.User user = org.telegram.messenger.UserConfig.getInstance(item.account).getCurrentUser();
+        TextView id = new TextView(context);
+        id.setText(user == null ? "ID " + (item.account + 1) : org.telegram.messenger.UserObject.getUserName(user));
+        id.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
+        id.setSingleLine(true);
+        id.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText));
+        return id;
+    }
+
+    private void open(org.telegram.messenger.MessageObject message) {
+        if (getParentActivity() != null && !AndroidUtilities.openForView(message, getParentActivity(), getResourceProvider(), false)) {
+            android.widget.Toast.makeText(getParentActivity(), com.conuse.ui.L.t("The file is no longer on this phone.", "यह file अब phone में नहीं है।"),
+                    android.widget.Toast.LENGTH_SHORT).show();
+        }
     }
 
     private View button(Context context, int textRes, boolean destructive, Runnable action) {
