@@ -1121,7 +1121,7 @@ public final class GeckoEngine implements BrowserEngine {
             } else {
                 intent = new Intent(Intent.ACTION_VIEW, Uri.parse(u)).addCategory(Intent.CATEGORY_BROWSABLE);
                 if (u.startsWith("tg:") || com.conuse.links.TelegramLinks.opensInApp(u)) {
-                    intent.setPackage(e.activity().getPackageName()); // Conuse: never another Telegram app
+                    intent.setClass(e.activity(), org.telegram.ui.LaunchActivity.class); // Conuse: this app, not another Telegram app or the browser again
                 }
             }
             hold(HOLD_FORM_MS); // the page waits for the other app (UPI, bank, sign-in)

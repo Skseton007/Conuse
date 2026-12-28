@@ -7,12 +7,17 @@ The GitHub release notes and the in-app **What's New** screen use the same text.
 ## [Unreleased]
 
 ### Added
+- **Search all accounts**: one search box for chats, bots, groups, channels and messages of every account; a result opens in its own account.
+- **Downloads of all accounts** and the search button next to the title in the chat list (Share moved to the ⋮ menu).
+- **Select many** posts: 10, 100, 1000, any number, or everything up to the newest, then forward them all; a long forward goes on after the app was closed.
+- Forwards go out **without the sender's name** unless you turn it on.
 - **Save mobile data** (Settings → Conuse → Battery): fewer automatic downloads, videos and GIFs play on tap, and YouTube
   stays at 480p or less while you are on mobile data. Off by default; your own auto-download settings are not changed.
 - **Storage** page in Settings: see and delete downloaded media of one account, of all accounts, and of the browser, by hand.
 - CRM: **Who got the welcome** shows who got it, who did not, and why.
 
 ### Fixed
+- t.me links opened in the built-in browser open the chat in the app; a pasted link or @name is found by search; a short network failure is no longer shown as "no such username".
 - The CRM welcome message now reaches everybody who writes for the first time and everybody who writes again after 7 quiet
   days, also when auto-reply is on, when the phone was offline or when Telegram asked to wait. It is sent once, never when
   you have already answered.
